@@ -50,6 +50,8 @@ data class Tuning(
     val runSpeed: Double = 2.2, val hintGap: Double = 90.0,
     /** true = même teinte pour toutes en mission, vraie couleur au récapitulatif. */
     val neutralTint: Boolean = true,
+    /** Durée minimale de l'approche : le creux entre deux manifestations. */
+    val approachMin: Double = 50.0,
 ) {
     companion object {
         /** Lit les clés en snake_case du serveur ; une clé absente garde sa valeur par défaut. */
@@ -70,7 +72,7 @@ data class Tuning(
                 v("question_cd", d.questionCd), v("voice_first", d.voiceFirst),
                 v("tape", d.tape), v("tape_warn", d.tapeWarn), v("exit_margin", d.exitMargin), v("exit_time", d.exitTime),
                 v("run_speed", d.runSpeed), v("hint_gap", d.hintGap),
-                o.optBoolean("neutral_tint", d.neutralTint),
+                o.optBoolean("neutral_tint", d.neutralTint), v("approach_min", d.approachMin),
             )
         }
     }

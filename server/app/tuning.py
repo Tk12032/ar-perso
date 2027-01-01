@@ -26,6 +26,7 @@ GROUPS = [
     ("Rythme de la mission", [
         Setting("calm", "Durée du calme au début", "s", 25.0, 0, 180),
         Setting("calm_first", "Calme à la toute première mission", "s", 40.0, 0, 240),
+        Setting("approach_min", "Durée minimale de l'approche", "s", 50.0, 0, 240),
         Setting("approach_max", "Durée maximale de l'approche", "s", 75.0, 20, 300),
         Setting("manifest", "Durée d'une manifestation", "s", 50.0, 15, 300),
         Setting("manifest_max", "Manifestation prolongée, au plus", "s", 65.0, 15, 360),
@@ -75,7 +76,7 @@ DEFAULTS = {k: s.default for k, s in SETTINGS.items()}
 # Couples qui n'ont de sens que dans cet ordre : (plus petit, plus grand, égalité permise).
 ORDER = [
     ("start_min", "start_max", False), ("start_max", "leash", True), ("manifest", "manifest_max", True),
-    ("near", "encounter_leave", False), ("near", "approach_hold", False), ("near", "retreat_dist", False),
+    ("approach_min", "approach_max", False), ("near", "encounter_leave", False), ("near", "approach_hold", False), ("near", "retreat_dist", False),
     ("contact_dist", "near", False), ("telegraph", "contact_after", True), ("contact_after", "manifest_max", False),
     ("hold_back", "hold_max", True), ("emf_reach_near", "emf_reach", True), ("tape_warn", "tape", False),
 ]
