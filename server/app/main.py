@@ -1,4 +1,4 @@
-"""Serveur Found Footage : zones d'apparition, chasses, carnets, classement, commandes de test.
+"""Serveur Found Footage : zones d'apparition, chasses, carnets, classement, réglages, commandes de test.
 
 Une seule base SQLite (fichier dans /data), aucune dépendance externe à part FastAPI.
 """
@@ -9,39 +9,83 @@ import os
 import secrets
 import sqlite3
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi import Path as UrlPath
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+from . import tuning
 
 DB_PATH = os.environ.get("FF_DB", "/data/foundfootage.db")
 ADMIN_TOKEN = os.environ.get("FF_ADMIN_TOKEN", "")
 OVERPASS_URL = os.environ.get("FF_OVERPASS", "https://overpass-api.de/api/interpreter")
 STATIC = Path(__file__).parent / "static"
 
-# Les créatures du MVP : trois ghoules de couleurs différentes, 3 indices chacune.
+# Les créatures : quatre indices chacune, chaque indice chez exactement deux créatures (game-design.md, D5).
 EVIDENCES = ["camera", "emf5", "light", "voice", "cold", "steps"]
-# behavior : comportement quand un joueur est dans la zone (la créature ne sort jamais de sa zone).
-#   mode "keep"  : garde ses distances (keep_min..keep_max m), ne s'approche que dans le dos du joueur ;
-#   mode "hunt"  : fonce sur le joueur ;
-#   mode "stalk" : avance lentement vers le joueur, sans jamais s'arrêter.
-# speed = vitesse max (m/s) ; wander = vitesse d'errance ; jump = « sauts » vers le joueur dans les glitchs.
+# behavior : comportement quand un joueur est dans la zone (D7 ; la créature ne sort jamais de sa zone).
+#   mode "keep"  : arrive par le dos, garde ses distances ;
+#   mode "hunt"  : tout droit, par à-coups, puis tourne autour du joueur ;
+#   mode "stalk" : avance lentement vers le joueur, sans pause.
+# speed = vitesse max (m/s) ; wander = vitesse d'errance ; keep_min..keep_max = distance tenue en manifestation.
+# jump (« sauts » quand on la filme) n'existe plus : toujours faux, lu par les anciennes versions de l'appli.
 CREATURES = {
-    "pale": {"name": "Ghoule pâle", "color": "#9fb59a", "evidences": ["camera", "emf5", "steps"],
-             "behavior": {"mode": "keep", "speed": 0.7, "wander": 0.3, "keep_min": 8, "keep_max": 12, "jump": False}},
-    "red": {"name": "Ghoule rouge", "color": "#8a1c1c", "evidences": ["emf5", "voice", "light"],
-            "behavior": {"mode": "hunt", "speed": 1.6, "wander": 0.4, "keep_min": 0, "keep_max": 0, "jump": True}},
-    "black": {"name": "Ghoule noire", "color": "#1d2433", "evidences": ["cold", "voice", "camera"],
-              "behavior": {"mode": "stalk", "speed": 0.5, "wander": 0.25, "keep_min": 0, "keep_max": 0, "jump": True}},
+    "pale": {"name": "Ghoule pâle", "color": "#9fb59a", "evidences": ["camera", "steps", "emf5", "light"],
+             "behavior": {"mode": "keep", "speed": 0.7, "wander": 0.3, "keep_min": 6, "keep_max": 10, "jump": False}},
+    "red": {"name": "Ghoule rouge", "color": "#8a1c1c", "evidences": ["emf5", "light", "voice", "cold"],
+            "behavior": {"mode": "hunt", "speed": 1.1, "wander": 0.4, "keep_min": 4, "keep_max": 7, "jump": False}},
+    "black": {"name": "Ghoule noire", "color": "#1d2433", "evidences": ["camera", "steps", "voice", "cold"],
+              "behavior": {"mode": "stalk", "speed": 0.5, "wander": 0.25, "keep_min": 4, "keep_max": 4, "jump": False}},
 }
+UNKNOWN = "unknown"  # « Je ne sais pas »
+SCORING = 2  # barème en vigueur (D9) ; 1 = ancien barème, jamais mélangé au nouveau
+BEST_HUNTS = 10  # enquêtes comptées par joueur au classement
 ZONE_KINDS = ["cemetery", "forest", "ruin", "test", "other"]
 
 app = FastAPI(title="Found Footage")
+
+
+# ---------------------------------------------------------------- erreurs lisibles
+
+FIELD_NAMES = {"pseudo": "Pseudo", "lat": "Latitude", "lon": "Longitude", "zone_id": "Zone", "hunt_id": "Enquête",
+               "guess": "Créature", "evidences": "Indices cochés", "shown": "Indices montrés",
+               "film_s": "Temps filmé", "contacts": "Contacts", "name": "Nom", "kind": "Type", "radius_m": "Rayon",
+               "spawn_chance": "Présence", "legend": "Légende", "polygon": "Forme", "values": "Réglages"}
+
+
+def _explain(err) -> str:
+    kind, ctx = err["type"], err.get("ctx") or {}
+    if kind == "json_invalid":
+        return "Requête illisible"
+    names = [p for p in err["loc"][1:] if isinstance(p, str)]
+    name = FIELD_NAMES.get(names[0], names[0]) if names else "Requête"
+    texts = {
+        "missing": "manquant",
+        "greater_than_equal": f"doit être au moins {ctx.get('ge')}",
+        "less_than_equal": f"doit être au plus {ctx.get('le')}",
+        "string_too_short": f"au moins {ctx.get('min_length')} caractères",
+        "string_too_long": f"au plus {ctx.get('max_length')} caractères",
+        "string_pattern_mismatch": "caractères non autorisés (lettres, chiffres, espaces, points et tirets seulement)",
+        "too_long": f"liste trop longue ({ctx.get('max_length')} au plus)",
+        "string_type": "texte attendu", "list_type": "liste attendue", "finite_number": "nombre attendu",
+    }
+    fallback = "nombre attendu" if kind.startswith(("int_", "float_")) else "valeur invalide"
+    return f"{name} : {texts.get(kind, fallback)}"
+
+
+@app.exception_handler(RequestValidationError)
+def _validation_error(_request, exc: RequestValidationError):
+    """FastAPI répond par défaut une liste en anglais, que l'appli ne sait pas afficher."""
+    return JSONResponse({"detail": ". ".join(dict.fromkeys(_explain(e) for e in exc.errors()[:5]))}, 422)
 
 
 # ---------------------------------------------------------------- base de données
@@ -100,8 +144,14 @@ def init_db():
                 created_at INTEGER NOT NULL,
                 delivered_at INTEGER
             );
+            CREATE TABLE IF NOT EXISTS tuning (
+                key TEXT PRIMARY KEY,
+                value REAL NOT NULL
+            );
             """
         )
+        # Une seule transaction : une mise à jour interrompue est annulée, puis refaite au démarrage suivant.
+        con.execute("BEGIN IMMEDIATE")
         # Colonnes ajoutées après la première version (bases existantes).
         cols = {r[1] for r in con.execute("PRAGMA table_info(zones)")}
         if "creature" not in cols:
@@ -118,6 +168,20 @@ def init_db():
             "VALUES ('Zone de test (téléphone)', 'test', 0, 0, 60, 0, 'local-test', ?)",
             (now(),),
         )
+        cols = {r[1] for r in con.execute("PRAGMA table_info(hunts)")}
+        for name, decl in (
+            ("test", "INTEGER"),  # 1 = test, 0 = vraie enquête, NULL = d'avant cette colonne, on ne sait pas
+            ("ranked", "INTEGER NOT NULL DEFAULT 0"),  # compte au classement
+            ("scoring", "INTEGER NOT NULL DEFAULT 1"),  # barème qui a donné score (voir SCORING)
+            ("shown", "TEXT"), ("film_s", "REAL"), ("contacts", "INTEGER"),
+        ):
+            if name not in cols:
+                con.execute(f"ALTER TABLE hunts ADD COLUMN {name} {decl}")
+        con.execute("UPDATE hunts SET test = 1 WHERE test IS NULL AND zone_id = "
+                    "(SELECT id FROM zones WHERE osm_id = 'local-test')")
+        # Une enquête classée par joueur, par lieu et par heure (l'heure qui détermine la créature).
+        con.execute("CREATE UNIQUE INDEX IF NOT EXISTS hunts_ranked ON hunts(player_id, zone_id, started_at / 3600) "
+                    "WHERE ranked = 1")
 
 
 def test_zone_id() -> int:
@@ -134,12 +198,14 @@ def now() -> int:
     return int(time.time())
 
 
+EARTH_R = 6371000.0
+
+
 def haversine_m(lat1, lon1, lat2, lon2) -> float:
-    r = 6371000.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
+    return 2 * EARTH_R * math.asin(math.sqrt(a))
 
 
 def zone_dict(row, lat=None, lon=None):
@@ -214,7 +280,7 @@ def _hash01(*parts) -> float:
     return int.from_bytes(h[:6], "big") / float(1 << 48)
 
 
-def encounter_for(zone, at: int, player=None):
+def encounter_for(zone, at: int, player=None, min_dist_m=20.0, max_dist_m=40.0):
     """Ce qui se cache dans une zone : la présence et le type changent toutes les heures (identiques pour
     tous les joueurs), le point de départ est tiré au hasard à chaque mission.
 
@@ -225,30 +291,53 @@ def encounter_for(zone, at: int, player=None):
         return None
     keys = sorted(CREATURES)
     creature = zone["creature"] if zone["creature"] in CREATURES else keys[int(_hash01(zone["id"], slot, "kind") * len(keys))]
-    lat, lon = random_point_in_zone(zone, avoid=player)
+    lat, lon = start_point(zone, player, min_dist_m, max_dist_m)
     return creature, lat, lon
 
 
 _rng = secrets.SystemRandom()
 
 
-def random_point_in_zone(zone, avoid=None, min_dist_m=20.0):
-    """Point de départ de la créature, tiré au hasard dans la zone à chaque mission.
+def start_point(zone, player, min_dist_m: float, max_dist_m: float):
+    """Point de départ de la créature : au hasard dans la zone, entre [min_dist_m] et [max_dist_m] du joueur.
 
-    [avoid] = (lat, lon) du joueur : on prend un point à au moins [min_dist_m] de lui, ou à défaut
-    (petite zone) le plus éloigné parmi les tirages.
+    Si la zone ne le permet pas (trop petite, ou joueur encore dehors), on s'écarte le moins possible de
+    l'intervalle : au plus loin du joueur dans une petite zone, au plus près s'il est loin de la zone.
+    [player] = (lat, lon), ou None si sa position est inconnue.
     """
-    if avoid is None:
+    if player is None:
         return _random_point_in_zone(zone)
-    best = None
-    for _ in range(80):
-        lat, lon = _random_point_in_zone(zone)
-        d = haversine_m(avoid[0], avoid[1], lat, lon)
-        if d >= min_dist_m:
-            return lat, lon
-        if best is None or d > best[0]:
-            best = (d, lat, lon)
-    return best[1], best[2]
+    poly = json.loads(zone["polygon"]) if zone["polygon"] else None
+    north = 180 / (math.pi * EARTH_R)  # degrés par mètre
+    east = north / max(math.cos(math.radians(player[0])), 0.01)
+
+    def at(dist, angle):
+        return player[0] + dist * math.cos(angle) * north, player[1] + dist * math.sin(angle) * east
+
+    def inside(p):
+        if poly:
+            return point_in_polygon(p[0], p[1], poly)
+        return haversine_m(p[0], p[1], zone["lat"], zone["lon"]) <= zone["radius_m"] * 0.95
+
+    for _ in range(200):
+        d = math.sqrt(_rng.uniform(min_dist_m ** 2, max_dist_m ** 2))  # uniforme sur l'anneau
+        p = at(d, _rng.uniform(0, 2 * math.pi))
+        if inside(p):
+            return p
+    # Peu ou pas de place dans l'anneau : on le parcourt, puis on s'en écarte mètre par mètre.
+    turn = _rng.uniform(0, 2 * math.pi)
+    angles = [turn + 2 * math.pi * i / 72 for i in range(72)]
+
+    def ring(dist):
+        return [p for p in (at(dist, a) for a in angles) if inside(p)]
+
+    found = [p for i in range(21) for p in ring(min_dist_m + (max_dist_m - min_dist_m) * i / 20)]
+    reach = haversine_m(player[0], player[1], zone["lat"], zone["lon"]) + zone["radius_m"]
+    gap = 0
+    while not found and gap < max(min_dist_m, reach - max_dist_m):
+        gap += 1
+        found = (ring(min_dist_m - gap) if gap < min_dist_m else []) + ring(max_dist_m + gap)
+    return _rng.choice(found) if found else _random_point_in_zone(zone)
 
 
 def _random_point_in_zone(zone):
@@ -302,7 +391,8 @@ def creatures():
 
 
 @app.get("/api/zones")
-def nearby_zones(lat: float, lon: float, limit: int = Query(20, le=100), within_km: float = Query(50, le=500)):
+def nearby_zones(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180),
+                 limit: int = Query(20, ge=1, le=100), within_km: float = Query(50, ge=0, le=500)):
     # Préfiltre grossier sur un carré, puis vraie distance.
     dlat = within_km / 111.0
     dlon = within_km / (111.0 * max(math.cos(math.radians(lat)), 0.1))
@@ -321,38 +411,40 @@ class NewPlayer(BaseModel):
 
 @app.post("/api/players")
 def create_player(body: NewPlayer):
+    pseudo = body.pseudo.strip()
+    if len(pseudo) < 2:
+        raise HTTPException(400, "Pseudo : au moins 2 caractères")
     token = secrets.token_urlsafe(24)
     try:
         with db() as con:
             cur = con.execute(
                 "INSERT INTO players (pseudo, token, created_at) VALUES (?, ?, ?)",
-                (body.pseudo.strip(), token, now()),
+                (pseudo, token, now()),
             )
             pid = cur.lastrowid
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Ce pseudo est déjà pris")
-    return {"id": pid, "pseudo": body.pseudo.strip(), "token": token}
+    return {"id": pid, "pseudo": pseudo, "token": token}
 
 
 @app.get("/api/me")
 def me(player=Depends(current_player)):
     with db() as con:
-        s = con.execute(
-            "SELECT COALESCE(SUM(score), 0) AS total, COUNT(score) AS hunts FROM hunts WHERE player_id = ?",
-            (player["id"],),
-        ).fetchone()
-    return {"id": player["id"], "pseudo": player["pseudo"], "total": s["total"], "hunts": s["hunts"]}
+        mine = ranking(con, player["id"])
+    total, hunts = (mine[0]["total"], mine[0]["hunts"]) if mine else (0, 0)
+    return {"id": player["id"], "pseudo": player["pseudo"], "total": total, "hunts": hunts}
 
 
 class HuntStart(BaseModel):
-    zone_id: int
-    lat: float | None = None
-    lon: float | None = None
+    zone_id: int = Field(ge=0, le=2**53)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
     test: bool = False
 
 
 @app.post("/api/hunts")
 def start_hunt(body: HuntStart, player=Depends(current_player)):
+    at = now()  # une seule lecture : la même heure décide de la créature et du classement
     with db() as con:
         if body.test and body.zone_id == 0:
             body.zone_id = test_zone_id()
@@ -361,6 +453,7 @@ def start_hunt(body: HuntStart, player=Depends(current_player)):
         ).fetchone()
         if not zone:
             raise HTTPException(404, "Zone inconnue")
+        settings = tuning.load(con)
         if not body.test and body.lat is not None and body.lon is not None:
             if not inside_zone(zone, body.lat, body.lon, margin_m=50):
                 d = haversine_m(body.lat, body.lon, zone["lat"], zone["lon"])
@@ -370,74 +463,124 @@ def start_hunt(body: HuntStart, player=Depends(current_player)):
             enc = (zone["creature"] if zone["creature"] in CREATURES else random_creature(), None, None)
         else:
             player_pos = (body.lat, body.lon) if body.lat is not None and body.lon is not None else None
-            enc = encounter_for(zone, now(), player_pos)
+            enc = encounter_for(zone, at, player_pos, settings["start_min"], settings["start_max"])
         if enc is None:
-            return {"present": False, "zone": zone_dict(zone)}
+            return {"present": False, "zone": zone_dict(zone), "tuning": settings}
         creature, lair_lat, lair_lon = enc
         cur = con.execute(
-            "INSERT INTO hunts (player_id, zone_id, creature, started_at) VALUES (?, ?, ?, ?)",
-            (player["id"], zone["id"], creature, now()),
+            "INSERT INTO hunts (player_id, zone_id, creature, started_at, test) VALUES (?, ?, ?, ?, ?)",
+            (player["id"], zone["id"], creature, at, int(body.test or zone["osm_id"] == "local-test")),
         )
     return {"present": True, "hunt_id": cur.lastrowid, "zone": zone_dict(zone), "creature": creature,
             "color": CREATURES[creature]["color"], "evidences": CREATURES[creature]["evidences"],
             "behavior": CREATURES[creature]["behavior"],
-            "lair": {"lat": lair_lat, "lon": lair_lon} if lair_lat is not None else None}
+            "lair": {"lat": lair_lat, "lon": lair_lon} if lair_lat is not None else None,
+            "tuning": settings}
 
 
 def random_creature() -> str:
     return secrets.choice(sorted(CREATURES))
 
 
+EvidenceList = Annotated[list[Annotated[str, Field(max_length=40)]], Field(max_length=20)]
+
+
 class Notebook(BaseModel):
-    guess: str
-    evidences: list[str] = []
-    survived: bool = True
+    guess: str = Field(max_length=40)
+    evidences: EvidenceList = []  # cochés par le joueur
+    # Absents des anciennes versions de l'appli : sans indice montré, rien n'est étayé.
+    shown: EvidenceList = []  # vrais signes joués pendant la mission
+    film_s: float = Field(0, allow_inf_nan=False)
+    contacts: int = 0
+    survived: bool = True  # anciennes versions ; ne compte plus
 
 
-def score_notebook(creature: str, guess: str, evidences: list[str], survived: bool, seconds: int) -> int:
-    truth = set(CREATURES[creature]["evidences"])
-    marked = set(e for e in evidences if e in EVIDENCES)
-    score = 100 if guess == creature else 0
-    score += 20 * len(marked & truth) - 15 * len(marked - truth)
-    if survived:
-        score += 30
-    if guess == creature and seconds < 600:
-        score += round(30 * (1 - seconds / 600))  # bonus de rapidité
-    return max(score, 0)
+def score_notebook(creature: str, guess: str, evidences, shown, film_s: float) -> dict:
+    """Score sur 180 (D9). Mêmes formules que Scoring.kt."""
+    truth, checked = set(CREATURES[creature]["evidences"]), set(evidences) & set(EVIDENCES)
+    backed = checked & set(shown) & truth  # indices étayés
+    proof = max(0, 15 * min(4, len(backed)) - 10 * len(checked - truth))
+    ident = 0
+    if guess == creature:
+        candidates = [c for c, v in CREATURES.items() if backed <= set(v["evidences"])]
+        ident = 100 if candidates == [creature] else 40
+    film = min(20, math.floor(2 * max(film_s, 0) + 0.5))
+    return {"score": proof + ident + film, "proof": proof, "ident": ident, "film": film}
+
+
+def unranked_reason(con, hunt) -> str | None:
+    """Pourquoi cette enquête ne compte pas au classement (None = elle compte)."""
+    if hunt["test"]:
+        return "Enquête de test, non classée."
+    if hunt["test"] is None:
+        return "Enquête commencée avant la mise à jour du serveur, non classée."
+    # Un carnet déjà rendu a révélé la créature de ce lieu pour toute l'heure.
+    if con.execute(
+        "SELECT 1 FROM hunts WHERE player_id = ? AND zone_id = ? AND started_at / 3600 = ? / 3600 "
+        "AND finished_at IS NOT NULL AND COALESCE(test, 0) = 0",
+        (hunt["player_id"], hunt["zone_id"], hunt["started_at"]),
+    ).fetchone():
+        return "Tu as déjà rendu un carnet pour ce lieu à cette heure-là : enquête non classée."
+    return None
 
 
 @app.post("/api/hunts/{hunt_id}/notebook")
-def submit_notebook(hunt_id: int, body: Notebook, player=Depends(current_player)):
-    if body.guess not in CREATURES:
+def submit_notebook(body: Notebook, hunt_id: int = UrlPath(ge=1, le=2**53), player=Depends(current_player)):
+    if body.guess != UNKNOWN and body.guess not in CREATURES:
         raise HTTPException(400, "Créature inconnue")
+    at = now()
     with db() as con:
+        con.execute("BEGIN IMMEDIATE")  # deux envois simultanés ne peuvent pas être classés tous les deux
         hunt = con.execute("SELECT * FROM hunts WHERE id = ? AND player_id = ?", (hunt_id, player["id"])).fetchone()
         if not hunt:
             raise HTTPException(404, "Chasse inconnue")
         if hunt["finished_at"]:
             raise HTTPException(409, "Carnet déjà rendu")
-        seconds = now() - hunt["started_at"]
-        score = score_notebook(hunt["creature"], body.guess, body.evidences, body.survived, seconds)
+        # Chiffres du téléphone ramenés au possible : on ne filme pas plus longtemps que l'enquête n'a duré.
+        film_s = min(max(body.film_s, 0.0), max(at - hunt["started_at"], 0) + 1.0)
+        contacts = min(max(body.contacts, 0), 99)
+        checked = [e for e in EVIDENCES if e in body.evidences]
+        shown = [e for e in EVIDENCES if e in body.shown]
+        points = score_notebook(hunt["creature"], body.guess, checked, shown, film_s)
+        note = unranked_reason(con, hunt)
         con.execute(
-            "UPDATE hunts SET finished_at = ?, guess = ?, evidences = ?, survived = ?, score = ? WHERE id = ?",
-            (now(), body.guess, json.dumps(body.evidences), int(body.survived), score, hunt_id),
+            "UPDATE hunts SET finished_at = ?, guess = ?, evidences = ?, shown = ?, film_s = ?, contacts = ?, "
+            "survived = ?, score = ?, scoring = ?, ranked = ? WHERE id = ?",
+            (at, body.guess, json.dumps(checked), json.dumps(shown), film_s, contacts, int(body.survived),
+             points["score"], SCORING, int(note is None), hunt_id),
         )
-    return {"score": score, "creature": hunt["creature"], "correct": body.guess == hunt["creature"],
-            "truth": CREATURES[hunt["creature"]]["evidences"]}
+    return {**points, "creature": hunt["creature"], "correct": body.guess == hunt["creature"],
+            "truth": CREATURES[hunt["creature"]]["evidences"], "ranked": note is None, "note": note}
+
+
+def _alphabetical(pseudo: str):
+    plain = "".join(c for c in unicodedata.normalize("NFKD", pseudo) if not unicodedata.combining(c))
+    return plain.casefold(), pseudo
+
+
+def ranking(con, player_id: int | None = None) -> list[dict]:
+    """Somme des 10 meilleures enquêtes classées de chaque joueur ; hunts = toutes ses enquêtes classées.
+
+    À égalité : moins d'enquêtes d'abord, puis ordre alphabétique. Les enquêtes notées avec l'ancien barème
+    restent en base mais n'ont jamais ranked = 1.
+    """
+    rows = con.execute(
+        """SELECT p.pseudo, SUM(CASE WHEN h.place <= ? THEN h.score ELSE 0 END) AS total, COUNT(*) AS hunts,
+                  SUM(CASE WHEN h.guess = h.creature THEN 1 ELSE 0 END) AS identified
+           FROM (SELECT player_id, score, guess, creature,
+                        ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY score DESC, id) AS place
+                 FROM hunts WHERE ranked = 1 AND (? IS NULL OR player_id = ?)) h
+           JOIN players p ON p.id = h.player_id
+           GROUP BY p.id""",
+        (BEST_HUNTS, player_id, player_id),
+    ).fetchall()
+    return sorted((dict(r) for r in rows), key=lambda r: (-r["total"], r["hunts"], _alphabetical(r["pseudo"])))
 
 
 @app.get("/api/leaderboard")
-def leaderboard(limit: int = Query(50, le=200)):
+def leaderboard(limit: int = Query(50, ge=1, le=200)):
     with db() as con:
-        rows = con.execute(
-            """SELECT p.pseudo, SUM(h.score) AS total, COUNT(h.score) AS hunts,
-                      SUM(CASE WHEN h.guess = h.creature THEN 1 ELSE 0 END) AS identified
-               FROM hunts h JOIN players p ON p.id = h.player_id
-               WHERE h.score IS NOT NULL
-               GROUP BY p.id ORDER BY total DESC LIMIT ?""",
-            (limit,),
-        ).fetchall()
-    return {"players": [dict(r) for r in rows]}
+        return {"players": ranking(con)[:limit]}
 
 
 @app.get("/api/commands")
@@ -567,6 +710,34 @@ def admin_command(c: CommandIn):
             (c.player_id, c.kind, json.dumps(c.payload), now()),
         )
     return {"id": cur.lastrowid}
+
+
+@app.get("/api/admin/tuning", dependencies=[Depends(require_admin)])
+def admin_tuning():
+    with db() as con:
+        return tuning.describe(con)
+
+
+class TuningIn(BaseModel):
+    values: dict[str, Any]  # réglages à changer seulement ; null = remettre par défaut
+
+
+@app.put("/api/admin/tuning", dependencies=[Depends(require_admin)])
+def admin_save_tuning(body: TuningIn):
+    with db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            tuning.save(con, body.values)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        return tuning.describe(con)
+
+
+@app.delete("/api/admin/tuning", dependencies=[Depends(require_admin)])
+def admin_reset_tuning():
+    with db() as con:
+        con.execute("DELETE FROM tuning")
+        return tuning.describe(con)
 
 
 @app.post("/api/admin/import-osm", dependencies=[Depends(require_admin)])

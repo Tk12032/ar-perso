@@ -12,6 +12,7 @@
   #map { flex: 1; }
   #map.placing { cursor: crosshair; }
   aside { width: 360px; max-width: 100%; background: var(--panel); border-left: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+  aside > * { flex: none; } /* sinon la liste des zones est écrasée quand la colonne déborde */
   h1 { font-size: 18px; margin: 0; } h2 { font-size: 12px; margin: 16px 0 6px; color: var(--quiet); text-transform: uppercase; letter-spacing: .06em; }
   label { display: block; margin: 8px 0 2px; color: var(--quiet); font-size: 13px; }
   input, select, button { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: #0d0d0d; color: var(--ink); font: inherit; }
@@ -39,6 +40,15 @@
   #banner { position: absolute; z-index: 1000; top: 12px; left: 50%; transform: translateX(-50%); background: #000c; color: #fff; padding: 8px 14px; border-radius: 8px; display: none; }
   #login { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 2000; }
   #login form { width: 320px; max-width: calc(100% - 32px); padding: 24px; background: var(--panel); border-radius: 12px; }
+  #tuning details { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
+  #tuning summary { padding: 9px 10px; cursor: pointer; font-weight: 600; } #tuning summary .muted { font-weight: 400; margin-left: 6px; }
+  .set { display: grid; grid-template-columns: 1fr 84px 34px; gap: 2px 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); }
+  .set label { margin: 0; color: var(--ink); } .set .muted { grid-column: 1 / -1; }
+  .set input[type=checkbox] { width: 18px; height: 18px; justify-self: end; accent-color: var(--accent); }
+  .set.changed label { color: var(--sel); }
+  .set .undo { display: inline; width: auto; margin: 0 0 0 6px; padding: 2px 4px; background: none; color: var(--sel); font-size: 12px; text-decoration: underline; }
+  #tuningBar { position: sticky; bottom: -16px; margin: 0 -16px; padding: 2px 16px 12px; background: var(--panel); border-top: 1px solid var(--line); }
+  #tuningStatus { min-height: 1.4em; margin-top: 6px; } #tuningStatus.err { color: #ff8a80; } #tuningStatus.ok { color: #a5d6a7; }
   @media (max-width: 760px) { body { flex-direction: column; } #map { height: 50vh; flex: none; } aside { width: 100%; border-left: 0; } }
 </style>
 </head>
@@ -107,6 +117,21 @@
   <button type="button" class="ghost" data-cmd="in_zone">Faire comme s'il était dans la zone</button>
   <button type="button" class="ghost" data-cmd="spawn_now">Apparition maintenant</button>
 
+  <section>
+    <h2>Réglages du jeu</h2>
+    <div class="muted">Appliqués aux enquêtes qui commencent après l'enregistrement.</div>
+    <form id="tuningForm" novalidate>
+      <div id="tuning" style="margin-top:8px"></div>
+      <div id="tuningBar">
+        <div id="tuningStatus" class="muted" role="status"></div>
+        <div class="row">
+          <button type="submit" id="tuningSave" disabled>Enregistrer</button>
+          <button type="button" class="ghost" id="tuningReset">Remettre par défaut</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
   <h2>Import</h2>
   <button type="button" class="ghost" id="importBtn">Importer les cimetières de Belgique (OSM)</button>
   <div class="muted">Une à deux minutes. Rejouable sans créer de doublons.</div>
@@ -147,6 +172,9 @@ let editing = null;      // {id?, lat, lon, ...} zone en cours d'édition (copie
 let editCircle = null, editMarker = null;
 let placing = false;
 
+// Leaflet lit une chaîne comme du HTML : on lui donne un nœud texte (noms venus d'OpenStreetMap).
+function plain(text) { const e = document.createElement('span'); e.textContent = text; return e; }
+
 function zoneStyle(z, selected) {
   return { radius: z.radius_m, color: selected ? '#ffb300' : (COLORS[z.kind] || '#fff'), weight: selected ? 3 : 2,
            fillOpacity: z.active ? 0.22 : 0.05, dashArray: z.active ? null : '5', bubblingMouseEvents: false };
@@ -157,11 +185,11 @@ function render() {
   for (const z of zones) {
     if (editing && editing.id === z.id) continue; // dessinée à part, modifiable
     const c = (z.polygon ? L.polygon(z.polygon, zoneStyle(z, false)) : L.circle([z.lat, z.lon], zoneStyle(z, false))).addTo(zoneLayer);
-    c.bindTooltip(z.name);
+    c.bindTooltip(plain(z.name));
     c.on('click', e => onZoneClick(e, z));
     // Un petit point au centre pour pouvoir cliquer même quand le cercle est minuscule (vue dézoomée).
     L.circleMarker([z.lat, z.lon], { radius: 5, color: COLORS[z.kind] || '#fff', weight: 2, fillOpacity: 1, bubblingMouseEvents: false })
-      .addTo(zoneLayer).bindTooltip(z.name).on('click', e => onZoneClick(e, z));
+      .addTo(zoneLayer).bindTooltip(plain(z.name)).on('click', e => onZoneClick(e, z));
   }
   renderList();
 }
@@ -348,7 +376,84 @@ $('importBtn').onclick = async () => {
   $('importBtn').disabled = false;
 };
 
-function start() { load().catch(e => status(e.message, 'err')); loadPlayers().catch(() => {}); }
+// ---------------------------------------------------------------- réglages du jeu
+let fields = []; // {s: réglage, input, row, undo}
+const fr = v => typeof v === 'boolean' ? (v ? 'oui' : 'non') : String(v).replace('.', ',');
+function tuningStatus(text, kind) { $('tuningStatus').textContent = text; $('tuningStatus').className = kind || 'muted'; }
+function fieldValue(f) { return f.s.type === 'bool' ? f.input.checked : f.input.value === '' ? NaN : +f.input.value; }
+function setField(f, v) { if (f.s.type === 'bool') f.input.checked = v; else f.input.value = v; }
+
+function refreshTuning() {
+  let dirty = 0;
+  for (const f of fields) {
+    const v = fieldValue(f);
+    if (v !== f.s.value) dirty++;
+    f.row.classList.toggle('changed', v !== f.s.default);
+    f.undo.style.display = v !== f.s.default ? '' : 'none';
+  }
+  for (const d of $('tuning').children) {
+    const n = d.querySelectorAll('.changed').length;
+    d.querySelector('summary .muted').textContent = n ? n + (n > 1 ? ' modifiés' : ' modifié') : '';
+  }
+  $('tuningSave').disabled = !dirty;
+  return dirty;
+}
+
+function renderTuning(data) {
+  const open = new Set([...$('tuning').querySelectorAll('details[open]')].map(d => d.dataset.title));
+  fields = []; $('tuning').replaceChildren();
+  for (const g of data.groups) {
+    const d = document.createElement('details');
+    d.dataset.title = g.title; d.open = open.has(g.title);
+    d.innerHTML = '<summary><span></span><span class="muted"></span></summary>';
+    d.querySelector('summary span').textContent = g.title;
+    for (const s of g.settings) {
+      const row = document.createElement('div'); row.className = 'set';
+      row.innerHTML = '<label></label><input><span class="unit"></span><div class="muted"><span></span><button type="button" class="undo">remettre</button></div>';
+      const input = row.querySelector('input'), label = row.querySelector('label');
+      input.id = 'set_' + s.key; label.htmlFor = input.id; label.textContent = s.label;
+      let info = 'Par défaut : ' + fr(s.default);
+      if (s.type === 'bool') { input.type = 'checkbox'; }
+      else {
+        input.type = 'number'; input.min = s.min; input.max = s.max; input.step = s.step; input.inputMode = 'decimal';
+        row.querySelector('.unit').textContent = s.unit;
+        info += ' · de ' + fr(s.min) + ' à ' + fr(s.max);
+      }
+      row.querySelector('.muted span').textContent = info;
+      const f = { s, input, row, undo: row.querySelector('.undo') };
+      setField(f, s.value);
+      input.addEventListener('input', () => { tuningStatus(refreshTuning() ? 'Modifications non enregistrées.' : ''); });
+      f.undo.onclick = () => { setField(f, s.default); tuningStatus(refreshTuning() ? 'Modifications non enregistrées.' : ''); };
+      fields.push(f); d.appendChild(row);
+    }
+    $('tuning').appendChild(d);
+  }
+  refreshTuning();
+}
+async function loadTuning() { renderTuning(await api('/api/admin/tuning')); }
+
+$('tuningForm').onsubmit = async e => {
+  e.preventDefault();
+  const values = {};
+  for (const f of fields) {
+    const v = fieldValue(f);
+    if (Number.isNaN(v)) { f.row.closest('details').open = true; f.input.focus(); return tuningStatus(f.s.label + ' : nombre attendu', 'err'); }
+    if (v !== f.s.value) values[f.s.key] = v;
+  }
+  $('tuningSave').disabled = true;
+  try { renderTuning(await api('/api/admin/tuning', { method: 'PUT', body: JSON.stringify({ values }) })); tuningStatus('Réglages enregistrés.', 'ok'); }
+  catch (err) { tuningStatus('Rien n\'est enregistré. ' + err.message, 'err'); $('tuningSave').disabled = false; }
+};
+$('tuningReset').onclick = async () => {
+  if (!confirm('Remettre tous les réglages du jeu par défaut ?')) return;
+  try { renderTuning(await api('/api/admin/tuning', { method: 'DELETE' })); tuningStatus('Tous les réglages sont revenus par défaut.', 'ok'); }
+  catch (err) { tuningStatus('Erreur : ' + err.message, 'err'); }
+};
+
+function start() {
+  load().catch(e => status(e.message, 'err')); loadPlayers().catch(() => {});
+  loadTuning().catch(e => tuningStatus('Réglages illisibles : ' + e.message, 'err'));
+}
 if (token) api('/api/admin/players').then(() => { $('login').style.display = 'none'; start(); }).catch(() => {});
 </script>
 </body>

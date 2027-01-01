@@ -3,14 +3,72 @@ name: Build APK
 on:
   push:
     branches: ['**']
-    paths-ignore: ['server/**', '*.md']
+    paths-ignore: ['*.md']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # Ce que touche le push : un push limité à server/** (et aux .md de la racine) ne compile pas l'APK.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+      server: ${{ steps.diff.outputs.server }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lister les fichiers modifiés
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null; then
+              base="$BEFORE"
+            else # nouvelle branche ou historique réécrit : tout ce qui n'est pas dans main
+              base=$(git merge-base origin/main HEAD || true)
+            fi
+          fi
+          files=""
+          if [ -n "$base" ]; then
+            files=$(git -c core.quotepath=false diff --name-only --no-renames "$base" HEAD)
+          fi
+          app=false; server=false
+          if [ -z "$files" ]; then # lancement à la main, ou base introuvable : on fait tout
+            app=true; server=true
+          else
+            if grep -qvE '^(server/|[^/]*\.md$)' <<< "$files"; then app=true; fi
+            if grep -qE '^(server/|\.github/workflows/build\.yml$|app/.*/MissionTypes\.kt$)' <<< "$files"; then server=true; fi
+          fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "server=$server" >> "$GITHUB_OUTPUT"
+
+  server-tests:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tester le serveur
+        working-directory: server
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest
+
   build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
