@@ -1,0 +1,568 @@
+Domain Warping	NON	Le terrain est le monde réel : rien à générer.	-
+Orthogonal Unit Differentiation	MVP	Chaque outil lit un indice que les autres ne lisent pas.	D4
+Dominant Strategy / Degenerate Strategy	MVP	Filmer sans fin et deviner gagnent aujourd'hui ; emprise limitée et nouveau score.	D6
+Counterplay	MVP	Trois secondes de signal avant contact : filmer, éclairer ou s'éloigner.	D1
+Trade-off Design	MVP	Sortir un outil, c'est renoncer aux autres.	D4
+Combinatorial Design	MVP	Six indices pour trois créatures : il faut croiser deux familles.	D5
+Orthogonal Mechanics	MVP	Voir, mesurer, repousser, attirer, écouter : cinq verbes distincts.	D4
+Tag-Based Synergy / Gameplay Tags	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Trigger–Condition–Effect	MVP	Geste tenu, distance et état réunis, puis le signe se produit.	D5
+Event Queue / Resolution Order	MVP	Ordre fixe par pas : état, créature, contact, indices.	D3
+Proc Coefficient	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Internal Cooldown (ICD)	MVP	Huit secondes entre deux signes identiques ; 75 s entre contacts.	D3
+Recursive Proc Guard	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Snapshotting / Dynamic Recalculation	DEJA	Position du joueur figée au début de la rencontre, recalculée ensuite.	-
+Buff Stacking Policy	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Multiplicative vs Additive Buckets	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Diminishing Returns Curve	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Effective HP / Mitigation Curve	NON	Pas de combat ni de dégâts.	-
+Economy Faucet–Sink Balance	NON	Ni monnaie ni boutique dans le jeu.	-
+Resource Stock–Flow Model	NON	Ni monnaie ni boutique dans le jeu.	-
+Compounding Economy	NON	Ni monnaie ni boutique dans le jeu.	-
+Rubber Banding	MVP	Après 75 s sans contact proche, la créature vient d'elle-même.	D3
+Encounter Threat Budget	MVP	Quatre contacts par mission, un par manifestation.	D3
+Intensity Director / Threat Curve	MVP	Calme, approche, manifestation, retrait, en boucle.	D3
+Draft Pool Curation	NON	Aucun tirage payant ni objet à collectionner.	-
+Weighted Sampling Without Replacement	NON	Trois créatures seulement : un tirage simple suffit.	-
+Shuffle Bag / Random Bag	PLUS_TARD	Éviter trois fois la même créature d'affilée pour un joueur.	-
+Bad Luck Protection / Pity Timer	MVP	La radio répond toujours à la deuxième question si la voix existe.	D5
+Seeded Daily Challenge	PLUS_TARD	Un lieu du jour commun à tous, avec son classement.	-
+Build Archetype / Draft Signal	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Balance Simulation / Batch Simulation	MVP	Six robots, 300 graines par créature, à chaque compilation.	D12
+Wave Function Collapse (WFC)	NON	Le terrain est le monde réel : rien à générer.	-
+Constraint Propagation	NON	Algorithme sans problème à résoudre ici.	-
+Backtracking Generation	NON	Le terrain est le monde réel : rien à générer.	-
+BSP Dungeon Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Minimum Spanning Tree (MST)	NON	Algorithme sans problème à résoudre ici.	-
+Delaunay Triangulation	NON	Le terrain est le monde réel : rien à générer.	-
+Voronoi Biomes	NON	Le terrain est le monde réel : rien à générer.	-
+Poisson Disk Sampling	NON	Algorithme sans problème à résoudre ici.	-
+Fractal Brownian Motion (fBm)	NON	Le terrain est le monde réel : rien à générer.	-
+Ridged Noise	NON	Le terrain est le monde réel : rien à générer.	-
+Hydraulic Erosion	NON	Le terrain est le monde réel : rien à générer.	-
+Marching Squares / Marching Cubes	NON	Le terrain est le monde réel : rien à générer.	-
+Cellular Automata Smoothing	NON	Le terrain est le monde réel : rien à générer.	-
+Grammar-Based Generation / L-System	NON	Le terrain est le monde réel : rien à générer.	-
+Multi-Pass Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Generation Validation / Repair	DEJA	Le point de départ est retiré s'il tombe hors zone ou trop près.	D2
+Reservation System	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Job Scoring / Job Broker	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Task Decomposition / Multi-Step Job	NON	La créature suit un ordre simple à la fois.	-
+Resource Reservation / Allocation	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Stockpile Priority / Haul Routing	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Logistics Network Flow	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Discrete Event Simulation (DES)	NON	Un pas fixe de 0,1 s suffit.	-
+Cellular Fire Spread	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Heat Diffusion Grid	NON	La température dépend seulement de la distance, sans grille.	-
+Connected Components / Room Detection	NON	Algorithme sans problème à résoudre ici.	-
+Chunked Simulation / Dirty Regions	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Narrative Storylet / Quality-Based Narrative	PLUS_TARD	Petits textes selon le lieu et les enquêtes passées.	-
+Event Cooldown / Event Eligibility	MVP	Un contact exige état, délai et plafond respectés.	D3
+Threat-Based Targeting	NON	Pas de combat ni de dégâts.	-
+Threat Budget per Wave	MVP	Un seul contact par manifestation.	D3
+Combat Timeline / Initiative Queue	NON	Pas de combat ni de dégâts.	-
+Telegraph / Active / Recovery Frames	MVP	Contact : 3 s de signal, 0,7 s de passage, 5 s de brouillage.	D1
+Hitbox / Hurtbox Separation	NON	Pas de combat ni de dégâts.	-
+Projectile Sweeping / Hitscan	NON	Pas de combat ni de dégâts.	-
+Spatial Targeting Query	MVP	Angle et distance à la créature pour viser EMF, lampe et caméscope.	D5
+Damage Pipeline / Modifier Pipeline	NON	Pas de combat ni de dégâts.	-
+Deterministic Tie-Breaking	MVP	Égalité au classement : moins d'enquêtes d'abord, puis pseudo.	D9
+Narrative Flags / State Variables	MVP	Indications déjà montrées, gardées sur le téléphone.	D11
+Quest Graph / Dependency DAG	NON	Une mission a un seul but : identifier.	-
+Critical Path / Optional Branches	MVP	Deux indices concluants suffisent ; film et confirmations sont facultatifs.	D9
+Encounter Space / Tactical Affordances	PLUS_TARD	Le lieu réel compte peu sans connaître ses murs.	-
+Tutorialization / Tutorial Gates	MVP	Six indications à la première mission, sans rien bloquer.	D11
+Meta loop	MVP	Récapitulatif, classement, autre lieu.	D9
+Moment-to-moment gameplay	MVP	Marcher à l'oreille, s'arrêter, choisir un outil, tenir.	D4
+Player agency	MVP	Le joueur choisit quand chercher, provoquer et conclure.	D8
+Meaningful choice	MVP	Quel outil sortir pendant 50 s de manifestation.	D4
+Decision density	MVP	Un choix d'outil toutes les 10 à 20 s en manifestation.	D3
+Emergent gameplay	MVP	Radio pour attirer, puis lampe pour repousser : combinaisons libres.	D4
+Systemic gameplay	MVP	Les outils agissent tous sur la même créature simulée.	D4
+Indirect control	MVP	On la déplace sans la commander : radio, regard, lampe.	D4
+Feedback loop	MVP	Bips, voyants, pas et souffle répondent à chaque geste.	D5
+Positive feedback loop	NON	Rien ne doit s'emballer sur dix minutes.	-
+Negative feedback loop	MVP	Après chaque pic, retrait obligatoire de 25 s.	D3
+Risk-reward	MVP	Les mesures se font près d'elle, là où le contact est possible.	D5
+Pacing	MVP	Cycles d'environ deux minutes, avec creux.	D3
+Difficulty curve	MVP	Approche un peu plus rapide à chaque cycle, plafonnée à 110 %.	D3
+Skill floor / ceiling	MVP	Plancher : suivre les bips. Plafond : conclure avec deux indices.	D9
+MDA framework	MVP	Méthode suivie : effet visé, puis dynamique, puis règle.	-
+Game feel	MVP	Souffle, vibration courte, image tordue au passage.	D1
+Juice	DEJA	Grain, glitchs, bips et cœur existent ; flash plein écran à retirer.	D10
+Roguelike	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Roguelite	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Run	NON	Chaque mission est indépendante, sans montée en puissance.	-
+Permadeath	NON	Interdit : aucune mort dans le jeu.	D1
+Meta-progression	PLUS_TARD	Un dossier par créature qui se complète.	-
+Run modifier	PLUS_TARD	Nuits spéciales : bande courte ou lampe faible.	-
+Seed / daily seed	DEJA	Présence et créature dérivent de la zone et de l'heure.	-
+Draft	NON	Aucun tirage payant ni objet à collectionner.	-
+Loot table	NON	Aucun tirage payant ni objet à collectionner.	-
+Weighted random selection	PLUS_TARD	Chances par créature réglables dans l'admin.	-
+Reroll	NON	Aucun tirage payant ni objet à collectionner.	-
+Unlock pool	NON	Tous les outils sont donnés dès le départ.	-
+Build	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Build archetype	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Build diversity	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Run variance	MVP	Créature, départ et cycles varient à chaque mission.	D2
+Knowledge progression	MVP	Seule progression : apprendre ce que fait chaque créature.	D8
+Ascension system	PLUS_TARD	Mode expert sans table affichée au carnet.	-
+Run recap	MVP	Coché, montré et vrai comparés ligne par ligne.	D11
+Seed sharing	DEJA	Même créature pour tous dans une zone pendant une heure.	-
+Synergy	MVP	EMF pour situer, puis thermo ou lampe pour conclure.	D4
+Tag system	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Keyword system	MVP	Mêmes six noms d'indices partout : carnet, récapitulatif, serveur.	D5
+Affix	NON	Aucun tirage payant ni objet à collectionner.	-
+Item pool	NON	Aucun tirage payant ni objet à collectionner.	-
+Rarity tier	NON	Aucun tirage payant ni objet à collectionner.	-
+Set bonus	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+On-hit effect	NON	Pas de combat ni de dégâts.	-
+On-kill effect	NON	Pas de combat ni de dégâts.	-
+Aura	MVP	Le froid se sent autour d'elle, sans viser.	D5
+Conditional modifier	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Stacking rules	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Additive stacking	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Multiplicative stacking	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Refresh duration	NON	Contacts espacés de 75 s : deux brouillages ne se chevauchent jamais.	-
+Proc chance / proc rate	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Engine / payoff	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Enabler	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Payoff	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Synergy graph	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Auto-battler	NON	Propre aux auto-battlers.	-
+Board	NON	Propre aux auto-battlers.	-
+Bench	NON	Propre aux auto-battlers.	-
+Shop phase / combat phase	NON	Ni monnaie ni boutique dans le jeu.	-
+Interest	NON	Ni monnaie ni boutique dans le jeu.	-
+Win streak / loss streak	NON	Propre aux auto-battlers.	-
+Unit tier	NON	Propre aux auto-battlers.	-
+Star-up / merge	NON	Propre aux auto-battlers.	-
+Trait	MVP	Quatre indices et une personnalité par créature.	D7
+Trait breakpoint	NON	Propre aux auto-battlers.	-
+Positioning	MVP	Se placer à moins de 7 m et bien orienté.	D5
+Frontline / backline	NON	Pas de combat ni de dégâts.	-
+Targeting logic	NON	Pas de combat ni de dégâts.	-
+Focus fire	NON	Pas de combat ni de dégâts.	-
+Area of effect (AoE)	NON	Pas de combat ni de dégâts.	-
+Crowd control (CC)	MVP	Le caméscope la fige, six secondes au plus.	D6
+Mana generation	NON	Pas de combat ni de dégâts.	-
+Damage breakdown	NON	Pas de combat ni de dégâts.	-
+Colony sim	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Pawn	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Agent simulation	DEJA	La créature a une vraie position et un comportement.	D7
+Need system	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Mood system	NON	L'état du metteur en scène suffit.	-
+Trait system	MVP	Table de traits par créature, sur le serveur.	D5
+Work priority	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Task assignment	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Task queue	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Workgiver	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Schedule system	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Social graph	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Faction system	NON	Une seule créature par mission.	-
+Incident system	NON	Le metteur en scène suffit à rythmer la mission.	-
+Storyteller / event director	MVP	Metteur en scène à quatre états.	D3
+Resource chain	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Logistics	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Hauling	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Stockpile zone	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Storage filter	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Recipe	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Production bottleneck	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Power network	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Temperature simulation	MVP	Température ambiante, baisse selon distance, inertie de 3 s.	D5
+Fire propagation	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Simulation tick	DEJA	Boucle à 10 pas par seconde pendant la mission.	D3
+Resource loop	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Opportunity cost	MVP	Pendant qu'on filme, on ne mesure rien.	D4
+Scarcity	MVP	45 s de lampe et 10 min de bande.	D4
+Throughput	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Compounding growth	NON	Ni monnaie ni boutique dans le jeu.	-
+Exponential / linear scaling	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Diminishing returns	MVP	Cinquième indice étayé et 11e seconde de film ne rapportent rien.	D9
+Soft cap / hard cap	MVP	Score plafonné à 180, film à 20, preuves à 60.	D9
+Power curve	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Time-to-kill (TTK)	NON	Pas de combat ni de dégâts.	-
+Damage per second (DPS)	NON	Pas de combat ni de dégâts.	-
+Effective health (EHP)	NON	Pas de combat ni de dégâts.	-
+Metagame	PLUS_TARD	Choisir les lieux selon leurs légendes et leurs heures.	-
+Dominant strategy	MVP	Voir Dominant Strategy / Degenerate Strategy.	D6
+Balance pass	MVP	Réglages côté serveur, ajustés après le terrain.	D12
+Sensitivity analysis	PLUS_TARD	Faire varier chaque réglage de 20 % avec les robots.	-
+Monte Carlo simulation	MVP	900 missions simulées par robot.	D12
+Procedural content generation (PCG)	NON	Le terrain est le monde réel : rien à générer.	-
+Constraint-based generation	NON	Algorithme sans problème à résoudre ici.	-
+Rule-based generation	DEJA	Départ tiré selon des règles de distance et de zone.	D2
+Grammar-based generation	NON	Le terrain est le monde réel : rien à générer.	-
+Cellular automata	NON	Le terrain est le monde réel : rien à générer.	-
+Perlin / Simplex noise	NON	Le terrain est le monde réel : rien à générer.	-
+Voronoi diagram	NON	Le terrain est le monde réel : rien à générer.	-
+Blue-noise distribution	NON	Algorithme sans problème à résoudre ici.	-
+BSP	NON	Le terrain est le monde réel : rien à générer.	-
+Room graph / dungeon graph	NON	Le terrain est le monde réel : rien à générer.	-
+Encounter generation	DEJA	Le serveur tire présence, créature et départ.	D2
+Weighted table	PLUS_TARD	Voir Weighted random selection.	-
+Pacing constraints	MVP	Délais et plafonds entre contacts.	D3
+Anti-frustration system	MVP	Indications de secours et venue forcée après 75 s.	D11
+Hand-authored template	DEJA	Zones et légendes écrites à la main dans l'admin.	-
+Reachability check	PLUS_TARD	Impossible de connaître murs et clôtures ; l'admin dessine la zone.	-
+Solvability check	MVP	Test : chaque indice s'obtient en moins de trois manifestations.	D12
+Critical Path (Level Design)	MVP	Voir Critical Path / Optional Branches.	D9
+Branching path	NON	Le joueur marche où il veut.	-
+Chokepoint	NON	On ne maîtrise pas le terrain réel.	-
+Landmark / sightline	NON	Les repères sont ceux du lieu réel.	-
+Encounter design	MVP	Manifestation de 50 s, entre 4 et 10 m.	D3
+Safe room / reward room	MVP	Le retrait joue ce rôle : 25 s sans danger.	D3
+Gating	NON	Aucun contenu verrouillé.	-
+Narrative design	PLUS_TARD	Légendes existantes ; récit suivi après le MVP.	-
+Worldbuilding / lore	DEJA	Une légende par lieu, écrite dans l'admin.	-
+Environmental storytelling	PLUS_TARD	Légendes qui renvoient à un détail visible sur place.	-
+Emergent narrative	MVP	Le récapitulatif raconte ce qui s'est passé, traversées comprises.	D11
+Branching narrative / dialogue tree	NON	Pas de dialogue.	-
+Storylet	PLUS_TARD	Voir Narrative Storylet.	-
+Quest state machine	MVP	États de mission : en cours, carnet, verdict.	D2
+Vertical slice	MVP	Une mission complète, de l'entrée au verdict.	D2
+Genre / Subgenre	DEJA	Enquête paranormale géolocalisée.	-
+Action Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Adventure Game	NON	Pas de récit linéaire ni d'objets à ramasser.	-
+RPG (Role-Playing Game)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+ARPG (Action RPG)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+JRPG	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+MMORPG	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+RTS (Real-Time Strategy)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+TBS (Turn-Based Strategy)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+4X Strategy	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Grand Strategy	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+City Builder	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Management Sim / Tycoon	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Factory Automation	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Survival Crafting	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Tower Defense	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+MOBA (Multiplayer Online Battle Arena)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Auto-battler / Auto Chess	NON	Propre aux auto-battlers.	-
+Deckbuilder	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Bullet Heaven / Survivorslike	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Bullet Hell / Danmaku	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Platformer	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Metroidvania	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Fighting Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+First-Person Shooter / Third-Person Shooter	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Stealth Game	NON	On ne se cache pas ; s'immobiliser sert à mesurer.	-
+Immersive Sim	NON	Trop large ; on garde l'idée d'outils qui interagissent.	-
+Puzzle Game	MVP	La déduction au carnet est le casse-tête.	D8
+Incremental / Idle Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Racing Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Rhythm Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Battle Royale	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Sandbox / Creative Mode	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Party Game	PLUS_TARD	Un téléphone par outil dans le groupe.	-
+Cozy Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Educational Game / Serious Game	NON	Ce n'est pas le but.	-
+Core Gameplay Loop	MVP	Situer, s'arrêter, mesurer, conclure.	D3
+Game Pillars	MVP	Enquêter, un outil un sens, elle est quelque part.	-
+Win Condition / Lose Condition	MVP	On réussit en identifiant ; on ne perd jamais.	D9
+Fail State / Softlock	MVP	Aucun échec ; la fin de bande évite tout blocage.	D2
+Progression / Meta-Progression	PLUS_TARD	Voir Meta-progression.	-
+Campaign / Endless / Challenge Mode	NON	Un seul mode au MVP.	-
+PvE / PvP / Co-op	PLUS_TARD	Enquête partagée à plusieurs téléphones.	-
+Local Multiplayer / Split Screen	NON	Chacun son téléphone.	-
+Asynchronous Multiplayer	MVP	Mêmes créatures par heure et classement commun.	D9
+Leaderboard / Score Attack	MVP	Dix meilleures enquêtes par joueur, affichées dans l'appli.	D9
+Prestige / Reset Loop	NON	Rien à remettre à zéro.	-
+New Game Plus	NON	Pas de partie longue à recommencer.	-
+Daily Login / Daily Challenge	PLUS_TARD	Lieu du jour, sans récompense de connexion.	-
+Action Economy	MVP	Un outil à la fois, 0,8 s pour changer.	D4
+Cooldown Economy	MVP	Question toutes les 8 s ; emprise qui se recharge.	D4
+Resource Economy	MVP	Trois réserves : batterie, emprise, bande.	D4
+Fog of War	DEJA	Créature invisible hors caméscope, contour de zone caché.	-
+Build Order	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Tech Tree / Dependency Progression	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Crafting Tree / Recipe Graph	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Inventory Tetris / Grid Inventory	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Loot Rarity / Affix Pool	NON	Aucun tirage payant ni objet à collectionner.	-
+Draft Pool / Shared Pool	NON	Aucun tirage payant ni objet à collectionner.	-
+Character Class / Role	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Status Effect / Buff / Debuff	MVP	Un seul : outil brouillé 5 s.	D1
+Stacking / Refresh Policy	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Threat Scaling / Difficulty Ramp	MVP	Vitesse d'approche 80, 100 puis 110 %.	D3
+Endgame Loop	NON	Prématuré pour un MVP.	-
+Mastery Curve	MVP	Mieux jouer, c'est conclure avec moins d'indices.	D9
+Skill-Based vs Build-Based Difficulty	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Input Complexity / Control Scheme	MVP	Une barre de cinq boutons, pas de geste caché.	D4
+Meaningful Failure	MVP	Se tromper explique quel indice manquait.	D11
+Level Design	DEJA	Zones dessinées à la main dans l'admin.	-
+World Design	DEJA	4 492 lieux réels en Belgique.	-
+Mission Design	MVP	Début, cycles, carnet, verdict.	D2
+Blockout / Greybox / Whitebox	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Metrics / Level Metrics	MVP	Distances de 4, 7, 10, 14 et 45 m.	D12
+Golden Path	MVP	EMF, arrêt, deux outils, carnet.	D11
+Critical Path Length	MVP	Médiane visée : 4 à 9 minutes.	D12
+Loopback / Shortcut	NON	Terrain réel.	-
+Hub-and-Spoke Layout	DEJA	La carte sert de centre, chaque lieu est une branche.	-
+Branching / Nonlinear Layout	NON	Terrain réel, déplacement libre.	-
+Gating / Key-Lock Structure	NON	Aucun contenu verrouillé.	-
+Hard Gate / Soft Gate	NON	Aucun contenu verrouillé.	-
+Sightline / Line of Sight Design	NON	Sans ARCore, on ignore les obstacles.	-
+Chokepoint / Bottleneck	NON	Terrain réel.	-
+Landmark / Vista	NON	Terrain réel.	-
+Environmental Affordances	NON	Sans ARCore, l'appli ne voit pas le décor.	-
+Weenie / Attraction Point	DEJA	La croix sur la carte attire vers le lieu.	-
+Breadcrumb Trail	DEJA	Les bips EMF servent de piste sonore.	D4
+Leading Lines / Framing	NON	Le joueur cadre lui-même.	-
+Spatial Readability	MVP	L'oreille dit loin ou près ; l'écran ne sert qu'à l'arrêt.	D10
+Gameplay Space / Playable Space	DEJA	Zone ronde ou dessinée.	D2
+Cover Layout / Cover Nodes	NON	Pas de combat ni de dégâts.	-
+Encounter Arena / Combat Bowl	NON	Pas de combat ni de dégâts.	-
+Encounter Pacing / Breather	MVP	25 s de retrait entre deux manifestations.	D3
+Open World Streaming Cell	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+World Partition / Chunking	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Level Bounds / Out-of-Bounds Zone	MVP	30 s hors zone, puis le carnet s'ouvre.	D2
+Verticality / Height Advantage	NON	Altitude GPS inutilisable.	-
+Traversal Verb	DEJA	Marcher, suivi par podomètre.	D10
+Procedural Encounter Templates	NON	Un seul modèle de cycle suffit.	-
+Spawn Safe Zone	DEJA	Départ à 20 m au moins.	D2
+Map Telemetry / Level Heatmap	PLUS_TARD	Traces de missions, avec accord des joueurs.	-
+Game Writing	MVP	Une vingtaine de phrases courtes, voir accueil et récapitulatif.	D11
+Worldbuilding	DEJA	Voir Worldbuilding / lore.	-
+Lore / Codex	PLUS_TARD	Fiche par créature, complétée par les enquêtes.	-
+Narrative Pillars	PLUS_TARD	À écrire quand les vraies créatures existeront.	-
+Story Bible / World Bible	PLUS_TARD	Voir Narrative Pillars.	-
+Character Bible / Character Profile	PLUS_TARD	Une page par créature avant les vrais modèles 3D.	-
+Character Arc / Growth Arc	NON	Pas de personnage suivi.	-
+Plot Beat / Story Beat	NON	Pas d'intrigue.	-
+Three-Act Structure	MVP	Calme, cycles, verdict : chaque mission en trois temps.	D3
+Inciting Incident / Turning Point	DEJA	« Signal détecté » à l'entrée de la zone.	-
+Narrative Pacing / Exposition	MVP	Une seule indication à la fois.	D11
+Branching Narrative / Choice Consequence	NON	Pas de récit à branches.	-
+Convergent Branching / Foldback	MVP	Toutes les fins mènent au carnet.	D2
+Narrative Bottleneck	MVP	Le carnet, passage obligé.	D2
+Choice and Consequence Tracking	MVP	Cochés et montrés gardés jusqu'au récapitulatif.	D8
+In-Character Dialogue / Voice Consistency	NON	Aucun personnage ne parle au joueur.	-
+Subtext	NON	Textes fonctionnels au MVP.	-
+Flavor Text	DEJA	Légendes des lieux.	-
+Exposition through Mechanics	MVP	On apprend les créatures en les mesurant.	D5
+Dialogue System / Dialogue Graph	NON	La radio répond, elle ne dialogue pas.	-
+Conditional Dialogue / Gating	MVP	La radio ne parle que si la créature a la voix.	D5
+Bark System / Ambient Dialogue	PLUS_TARD	Voix enregistrées par le groupe dans la radio.	-
+Quest Journal / Objective Tracker	MVP	Le carnet, ouvrable à tout moment.	D8
+Quest Flag / Quest Variable	MVP	Voir Narrative Flags.	D11
+Branching Quest Graph	NON	Un seul but par mission.	-
+Procedural Narrative Grammar	NON	Textes écrits à la main.	-
+Storylet Eligibility / Cooldown	MVP	Une indication au plus toutes les 90 s.	D11
+Story Manager (runtime narrative director)	NON	Le metteur en scène gère le rythme, pas une histoire.	-
+Localization Notes / Context Comments	PLUS_TARD	Français seul ; néerlandais utile en Belgique.	-
+Blue Noise Sampling	NON	Algorithme sans problème à résoudre ici.	-
+Reaction-Diffusion	NON	Le terrain est le monde réel : rien à générer.	-
+Random Walk / Drunkard's Walk	DEJA	Errance vers des points au hasard à 15 m.	D2
+Flood Fill	NON	Algorithme sans problème à résoudre ici.	-
+Union-Find / Disjoint Set	NON	Algorithme sans problème à résoudre ici.	-
+Graph Rewriting	NON	Le terrain est le monde réel : rien à générer.	-
+Search-Based PCG	NON	Le terrain est le monde réel : rien à générer.	-
+Constraint Satisfaction Problem / CSP	NON	Algorithme sans problème à résoudre ici.	-
+Integer Linear Programming / ILP	NON	Algorithme sans problème à résoudre ici.	-
+PCG Expressive Range	NON	Le terrain est le monde réel : rien à générer.	-
+Seed Corpus / Seed Regression	MVP	300 graines fixes rejouées à chaque compilation.	D12
+Event Queue / Priority Queue	NON	Quelques minuteries suffisent.	-
+Discrete-Time Simulation	DEJA	Pas de 0,1 s.	D3
+Spatial Hash Grid	NON	Algorithme sans problème à résoudre ici.	-
+Sweep and Prune	NON	Algorithme sans problème à résoudre ici.	-
+Resource Conservation Invariant	NON	Algorithme sans problème à résoudre ici.	-
+Economic Sink	NON	Ni monnaie ni boutique dans le jeu.	-
+Economic Faucet / Source	NON	Ni monnaie ni boutique dans le jeu.	-
+Monte Carlo Balance Simulation	MVP	Voir Monte Carlo simulation.	D12
+Parameter Sweep	PLUS_TARD	Voir Sensitivity analysis.	-
+Win Rate Matrix / Matchup Matrix	MVP	Réussite par robot et par créature, écart de 10 points au plus.	D12
+Bot Playtesting	MVP	Enquêteur, devineur, campeur, EMF seul, caméraman, maladroit.	D12
+Gameplay R&D	MVP	Ce cycle : hypothèse, règle, robots, terrain.	D12
+Design Hypothesis	MVP	« Devoir rester près d'elle fait plus peur que mourir. »	D1
+Design Spike	PLUS_TARD	Essai d'ARCore sur un Pixel.	-
+Paper Prototyping	PLUS_TARD	Tester la table d'indices avec des cartes.	-
+Rapid Prototyping	DEJA	Une version installable par étape.	-
+Mechanic Prototyping	DEJA	Voir Rapid Prototyping.	-
+Mechanics Sandbox	DEJA	Menu TEST et écran DBG.	-
+Design Space Exploration	MVP	Options écartées notées sous chaque décision.	-
+Mechanic Matrix	MVP	Tableau outil, gain, coût, parade.	D4
+Interaction Audit	MVP	Chaque outil vérifié contre chaque créature.	D4
+Core Loop Validation	MVP	Terrain : deux joueurs sur trois veulent recommencer.	D12
+Minimum Viable Gameplay	MVP	Une mission qui a un but et une fin.	D2
+Exploratory Prototype	DEJA	L'appli actuelle.	-
+Throwaway Prototype	NON	Le code actuel est conservé.	-
+Wizard of Oz Prototyping	DEJA	L'admin déclenche une apparition à distance.	-
+Design Iteration	MVP	Réglages modifiables sans republier l'appli.	D12
+Ablation Testing	PLUS_TARD	Retirer un outil et comparer les robots.	-
+Counterfactual Testing	PLUS_TARD	Rejouer une graine avec un autre réglage.	-
+Instrumented Playtest	MVP	Contacts, film et signes montrés envoyés avec le carnet.	D8
+Possibility Space	NON	Notion trop générale pour une règle.	-
+Parametric Tuning	MVP	Objet tuning renvoyé au début de chaque mission.	D12
+Dynamic Difficulty Adjustment (DDA)	MVP	Seulement aider : venue forcée et indications, jamais durcir.	D3
+XP Curve	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Skill Tree / Talent Tree	NON	Pas d'équipement à combiner : cinq outils fixes.	-
+Respawn	NON	Personne ne meurt, donc personne ne réapparaît.	D1
+Save Point	NON	Missions trop courtes.	-
+Soft Currency	NON	Ni monnaie ni boutique dans le jeu.	-
+Hard Currency	NON	Ni monnaie ni boutique dans le jeu.	-
+Inflation (Game Economy)	NON	Ni monnaie ni boutique dans le jeu.	-
+Player Trading	NON	Ni monnaie ni boutique dans le jeu.	-
+Auction House	NON	Ni monnaie ni boutique dans le jeu.	-
+Loot Box	NON	Aucun tirage payant ni objet à collectionner.	-
+Drop Rate	DEJA	Présence par zone et par heure, réglable dans l'admin.	-
+Catch-up Mechanic	MVP	Dix meilleures enquêtes : un nouveau peut rattraper.	D9
+Racing Line	NON	Propre aux jeux de course.	-
+Drift	NON	Propre aux jeux de course.	-
+Slipstream	NON	Propre aux jeux de course.	-
+Rhythm Beatmap	NON	Aucun jeu de rythme.	-
+Judgment Window	MVP	Trois secondes pour répondre au signal.	D1
+Survival Horror	MVP	On garde l'horreur et la rareté, pas la survie.	D1
+Visual Novel	NON	Pas de récit à lire.	-
+Interactive Fiction	NON	Pas de récit à lire.	-
+Soulslike	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Extraction Shooter	NON	Partir ne fait rien perdre.	-
+Sports Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Point-and-Click	NON	On vise avec le téléphone.	-
+Wayfinding	DEJA	Radar vers le lieu, EMF sur place.	-
+Signposting	MVP	Indications contextuelles courtes.	D11
+Enemy Placement	DEJA	Départ dans la zone ; borne de 40 m à ajouter.	D2
+Pickup Placement	NON	Rien à ramasser.	-
+Spawn Point	DEJA	Voir Enemy Placement.	D2
+Spawn Protection	MVP	Aucun contact avant 90 s.	D3
+Checkpoint (Level Design)	NON	Pas de mort, pas de retour en arrière.	-
+Hazard	NON	Jamais de danger qui pousse à bouger dans le noir.	D10
+Trigger Volume	DEJA	Entrer dans la zone lance la mission.	-
+Kill Volume	NON	Pas de combat ni de dégâts.	-
+Invisible Wall	DEJA	La créature ne franchit pas le bord de la zone.	-
+Level Transition	DEJA	Carte, radar, mission.	-
+Level Scripting	NON	Le metteur en scène remplace les scripts.	-
+Additive Scene Loading	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Occlusion Portal	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Potentially Visible Set (PVS)	NON	Technique de moteur 3D, sans objet : la scène est la caméra.	-
+Noise Octaves	NON	Le terrain est le monde réel : rien à générer.	-
+Persistence (Noise)	NON	Le terrain est le monde réel : rien à générer.	-
+Lacunarity	NON	Le terrain est le monde réel : rien à générer.	-
+Value Noise	NON	Le terrain est le monde réel : rien à générer.	-
+Worley Noise	NON	Le terrain est le monde réel : rien à générer.	-
+Thermal Erosion	NON	Le terrain est le monde réel : rien à générer.	-
+Diamond-Square	NON	Le terrain est le monde réel : rien à générer.	-
+WFC Entropy Heuristic	NON	Le terrain est le monde réel : rien à générer.	-
+SAT (Boolean Satisfiability)	NON	Algorithme sans problème à résoudre ici.	-
+SMT (Satisfiability Modulo Theories)	NON	Algorithme sans problème à résoudre ici.	-
+Evolutionary PCG	NON	Le terrain est le monde réel : rien à générer.	-
+Genetic Algorithm	NON	Algorithme sans problème à résoudre ici.	-
+MAP-Elites	NON	Algorithme sans problème à résoudre ici.	-
+Per-Chunk RNG	NON	Le terrain est le monde réel : rien à générer.	-
+Infinite / Chunked World Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Voxel Terrain	NON	Le terrain est le monde réel : rien à générer.	-
+Dual Contouring	NON	Le terrain est le monde réel : rien à générer.	-
+Spline Network Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Procedural Quests	NON	Même but partout.	-
+CRPG (Computer Role-Playing Game)	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Tactical RPG	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Progression Curve	NON	Aucun niveau à monter.	-
+Quality Diversity	NON	Algorithme sans problème à résoudre ici.	-
+River Network Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Road Network Generation	NON	Le terrain est le monde réel : rien à générer.	-
+Gacha	NON	Aucun tirage payant ni objet à collectionner.	-
+Random Number Generator (RNG) / PRNG	DEJA	Générateur à graine injecté dans la simulation.	D12
+Deterministic vs Nondeterministic	DEJA	Créature fixée par l'heure, départ au hasard.	-
+Probability / Probability Weight	DEJA	Présence en pourcentage par zone.	-
+Probability Distribution	DEJA	Départ réparti uniformément dans la zone.	D2
+Casual Game	MVP	Règles simples, missions de 5 à 10 minutes.	D2
+Hyper-Casual	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Hybrid-Casual	NON	Étiquette commerciale, sans effet sur les règles.	-
+Midcore / Hardcore	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Social Game	PLUS_TARD	Jouer en groupe avec une enquête commune.	-
+Match-Three	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Hidden-Object Game	NON	On cherche avec des instruments, pas à l'œil.	-
+Word / Trivia Game	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Social Casino	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Life Simulation / Life Sim	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Dating Sim	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Walking Simulator	NON	On marche, mais avec un but et des outils.	-
+Escape Room Game	PLUS_TARD	Énigmes liées au lieu, écrites dans l'admin.	-
+Flight / Driving / Train / Space Simulator	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Sports Simulation / Sports Management	NON	Autre genre ; rien à en tirer pour cette enquête.	-
+Location-Based Game	DEJA	Cœur du jeu.	-
+Augmented Reality (AR)	DEJA	Caméra et gyroscope, sans ARCore.	-
+Virtual Reality (VR)	NON	Casque impossible dehors.	-
+Mixed Reality (MR)	NON	Matériel absent.	-
+Exergame	NON	On marche, mais ne jamais récompenser l'effort ou la vitesse.	D10
+Interactive Film	NON	Le style vidéo ne fait pas un film.	-
+Play Session / Match / Round	MVP	Une mission : 5 à 10 minutes.	D2
+Single-Player / Multiplayer	DEJA	Solo, avec les mêmes créatures pour tous.	-
+Difficulty Mode	PLUS_TARD	Mode expert sans table au carnet.	-
+Assist Mode	PLUS_TARD	Signes sonores doublés à l'écran pour les malentendants.	-
+Optional Challenge	MVP	Filmer 10 s de près pour 20 points.	D9
+Boss Phase	NON	Pas de boss.	-
+Encounter State	MVP	Calme, approche, manifestation, retrait.	D3
+Energy / Lives System	NON	Ni vies ni énergie.	D1
+Recharge Timer	MVP	L'emprise du caméscope se recharge hors cadre.	D6
+Offline Resource Accrual	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Daily / Weekly Reset	NON	Une enquête classée par lieu et par heure suffit.	-
+Time Gate	DEJA	La créature d'un lieu change chaque heure.	D9
+Daily / Weekly Quest	PLUS_TARD	Lieu du jour.	-
+Streak	NON	Pousserait à sortir par obligation.	-
+Milestone Reward	PLUS_TARD	Titre après 10, 25 et 50 identifications.	-
+Starter Pack / Starter Offer	NON	Ni monnaie ni boutique dans le jeu.	-
+Item Bundle	NON	Ni monnaie ni boutique dans le jeu.	-
+Limited-Time Offer	NON	Ni monnaie ni boutique dans le jeu.	-
+Store Rotation	NON	Ni monnaie ni boutique dans le jeu.	-
+Currency Wallet / Balance	NON	Ni monnaie ni boutique dans le jeu.	-
+Purchase Price vs Currency Cost	NON	Ni monnaie ni boutique dans le jeu.	-
+Duplicate Protection / Conversion	NON	Aucun tirage payant ni objet à collectionner.	-
+Gacha Banner	NON	Aucun tirage payant ni objet à collectionner.	-
+Soft Pity / Hard Pity	NON	Aucun tirage payant ni objet à collectionner.	-
+Match-Three Board Generation	NON	Propre aux jeux d'alignement de tuiles.	-
+Match Detection	NON	Propre aux jeux d'alignement de tuiles.	-
+Swap Validation	NON	Propre aux jeux d'alignement de tuiles.	-
+Cascading Matches	NON	Propre aux jeux d'alignement de tuiles.	-
+Board Refill	NON	Propre aux jeux d'alignement de tuiles.	-
+Dead-Board Detection	NON	Propre aux jeux d'alignement de tuiles.	-
+Booster / Move Budget	NON	Propre aux jeux d'alignement de tuiles.	-
+Lap / Checkpoint Validation	NON	Propre aux jeux de course.	-
+Track Limits / Anti-Cutting	NON	Propre aux jeux de course.	-
+Race Timing	NON	Propre aux jeux de course.	-
+Vehicle Setup	NON	Propre aux jeux de course.	-
+Traffic Simulation	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Transportation Network	NON	Jeu de gestion : aucune chaîne de production à simuler.	-
+Simulation Schedule	DEJA	La simulation ne tourne que pendant une mission.	-
+String ID / Line ID	PLUS_TARD	Utile avec une seconde langue.	-
+Character Voice Guide	PLUS_TARD	Pour les enregistrements de la radio.	-
+Text Placeholder / Variable Substitution	MVP	« Elle t'a traversé N fois. »	D11
+Narrative State	MVP	Voir Narrative Flags.	D11
+Quest Objective / Quest Chain	MVP	Un objectif affiché : « Découvre ce que c'est. »	D11
+Narrative Implementation	MVP	Textes regroupés dans un seul fichier.	D11
+Narrative QA / Playthrough Matrix	MVP	Relire chaque verdict pour les trois créatures.	D12
+Probability Sampling	DEJA	Tirage par rejet dans les zones dessinées.	D2
+Anti-Affordance	MVP	Écran assombri en marche : il ne se lit pas.	D10
+Intrinsic Motivation	MVP	Comprendre la créature ; pas de récompense extérieure.	D8
+Extrinsic Motivation	MVP	Score et classement, en second plan.	D9
+Systemic Onboarding	MVP	Chaque indication arrive quand la situation se présente.	D11
+FTUE Curated Pool	PLUS_TARD	Première mission toujours avec la pâle.	-
+Progression Recovery Route	MVP	Une manifestation ratée revient au cycle suivant.	D3
+Diegetic Hint	MVP	Le compteur de la bande recule : indice dans l'image.	D5
+Contextual Voice Hint	NON	Les textes suffisent ; une voix casserait l'écoute.	-
+Breadcrumbs (Level Design)	DEJA	Voir Breadcrumb Trail.	D4
+Point of Interest (POI)	DEJA	Croix à l'encre sur la carte.	-
+Audiovisual Guidance	DEJA	Bips et voyants EMF.	D4
+Subverting Player Expectations	MVP	Elle ne tue pas : elle te traverse.	D1
+Labor Illusion Effect	NON	Ne pas simuler une attente inutile.	-
+Operational Transparency	MVP	Score détaillé ligne par ligne.	D11
+Meaningful Friction	MVP	Tenir deux à cinq secondes pour obtenir un signe.	D5
+Anticipation / Reward Buildup	MVP	Souffle qui monte avant le contact ; verdict après confirmation.	D1
+Goal Horizon	MVP	Court : un signe. Moyen : le carnet. Long : le classement.	D9
+Self-Directed Goal	MVP	Partir tôt ou chercher une preuve de plus.	D8
+Onboarding Transfer	MVP	Les indications disparaissent dès la deuxième mission.	D11
+Goal Loop	MVP	Chaque cycle répond à une question sur la créature.	D3
+Nested Gameplay Loops	MVP	Lecture, cycle, mission, classement.	D3
+Design Dependency Map	MVP	Bugs d'abord, puis metteur en scène, indices, carnet.	D3
+Eligibility Rules	MVP	Conditions de chaque signe et de chaque contact.	D5
+Safe Learning Space	MVP	Première mission : 40 s de calme, contact jamais avant 90 s.	D11
+Environmental Choreography	NON	On ne met pas en scène le monde réel.	-
+Interaction Animation Cue	MVP	Elle recule quand la lampe l'atteint.	D5
+Problem–Solution Sequencing	MVP	La localiser, puis la voir, puis l'identifier.	D11
+Constrained Exploration	MVP	Créature gardée à 45 m au plus du joueur.	D2
+Affordance Reuse	MVP	Même geste partout : viser et tenir.	D5
+Character Representation	NON	Une créature, aucun personnage humain.	-
+Tokenism	NON	Aucun personnage humain représenté.	-
+Pity System	MVP	Voir Bad Luck Protection / Pity Timer.	D5
+Probability Disclosure	NON	Rien de payant ni de tiré à afficher.	-

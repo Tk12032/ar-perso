@@ -395,6 +395,7 @@ private fun HorrorContent(hunt: Hunt, onExit: () -> Unit) {
         when (tool) {
             Tool.CAMCORDER -> FootageOverlay(glitch = { director.glitch })
             Tool.EMF -> EmfScreen(level = emfLevel, searching = searching)
+            Tool.LAMP, Tool.RADIO, Tool.THERMO -> Unit
             Tool.NONE -> Hint(
                 if (searching) "Une présence se cache dans la zone.\nSors le détecteur EMF pour la localiser."
                 else "Elle est là, tout près…\nTu ne peux la voir qu'à travers le caméscope.",

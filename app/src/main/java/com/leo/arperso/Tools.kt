@@ -37,6 +37,9 @@ enum class Tool(val label: String, val icon: String) {
     NONE("", ""),
     CAMCORDER("CAMÉSCOPE", "●"),
     EMF("EMF", "≋"),
+    LAMP("LAMPE", "✦"),
+    RADIO("RADIO", "∿"),
+    THERMO("THERMO", "°"),
 }
 
 private val Mono = FontFamily.Monospace
