@@ -179,20 +179,16 @@ private fun HorrorContent(hunt: Hunt, onExit: () -> Unit) {
                     val h = Math.toRadians(heading.toDouble())
                     p + Vec(kotlin.math.sin(h), kotlin.math.cos(h)) * 5.0
                 } else frame.toXY(hunt.lairLat, hunt.lairLon)
-                CreatureSim(start, hunt.behavior, inZone).also {
+                CreatureSim(start, Creature.of(hunt.creature), hunt.behavior, Tuning(), inZone, zone?.radiusM ?: 40.0).also {
                     // Jamais sur le joueur : au moins 20 m (ou le plus loin possible dans une petite zone)…
                     if (!hunt.immediate && (it.position - p).length < 20.0) {
-                        it.relocateFar(p, 20.0, zone?.radiusM ?: 40.0)
+                        it.relocateBetween(p, 20.0, 40.0)
                     }
-                    // … et elle ne l'a pas encore senti pendant les 20 premières secondes.
-                    if (!hunt.immediate) it.calm(20.0)
                     sim = it
                 }
             }
             val here = encounterAnchor ?: p // pendant la rencontre, on fige la position du joueur (il est immobile)
-            if (c.update(0.1, here, heading, director.watchedNow)) {
-                director.glitchNow()
-            }
+            c.update(0.1, Order.HOLD, here, heading.toDouble(), director.watchedNow)
             val rel = c.position - here
             val d = rel.length
 
@@ -219,8 +215,7 @@ private fun HorrorContent(hunt: Hunt, onExit: () -> Unit) {
             // Attrapé : le cri, puis elle disparaît et réapparaît loin, avec un répit. Pas de game over.
             if (director.caught) {
                 catches++
-                c.relocateFar(p, 25.0, zone?.radiusM ?: 40.0)
-                c.calm(15.0)
+                c.relocateBetween(p, 25.0, 40.0)
                 encounter = false
                 encounterAnchor = null
                 director.armed = false
