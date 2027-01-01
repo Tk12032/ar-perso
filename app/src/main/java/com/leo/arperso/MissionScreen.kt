@@ -72,6 +72,17 @@ fun MissionScreen(hunt: Hunt, player: Player, onExit: () -> Unit) {
     }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCamera = it }
     LaunchedEffect(Unit) { if (!hasCamera) launcher.launch(Manifest.permission.CAMERA) }
+    // Autorisation donnée depuis les réglages : on la voit en revenant.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) hasCamera = hasCamera || ContextCompat.checkSelfPermission(
+                context, Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (hasCamera) {
@@ -79,7 +90,20 @@ fun MissionScreen(hunt: Hunt, player: Player, onExit: () -> Unit) {
         } else {
             BackHandler(onBack = onExit)
             Hint("L'application a besoin de la caméra.", Modifier.align(Alignment.Center))
-            TopChip("◀ CARTE", onExit)
+            Column(
+                Modifier.align(Alignment.BottomCenter).systemBarsPadding().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                TopChip("AUTORISER DANS LES RÉGLAGES") {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", context.packageName, null)
+                        )
+                    )
+                }
+                TopChip("◀ CARTE", onExit)
+            }
         }
     }
 }
@@ -102,6 +126,8 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
     var sending by remember { mutableStateOf(false) }
     var verdict by remember { mutableStateOf<Verdict?>(null) }
     var ranking by remember { mutableStateOf<List<RankRow>>(emptyList()) }
+    var sendError by remember { mutableStateOf<String?>(null) }
+    var noticeSeen by remember { mutableStateOf(Progress.noticeSeen(context)) }
     var confirmQuit by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf<String?>(null) }
@@ -157,20 +183,24 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
     var moving by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf(false) }
 
+    fun torchWanted() = tool == Tool.LAMP && !notebookOpen && !calibrating && !inBackground && state.battery > 0
+
     LaunchedEffect(Unit) {
         var last = System.nanoTime()
         var yawOffset = 0.0
         var jamUntil = 0L
         var hintUntil = 0L
+        var silenced = false
         while (ended == null && verdict == null) {
             delay(100)
             val nowNs = System.nanoTime()
             val dt = (nowNs - last) / 1e9
             last = nowNs
-            if (calibrating || inBackground || sending) {
-                audio.beepInterval = 0f
+            if (calibrating || inBackground || sending || sendError != null || !noticeSeen) {
+                if (!silenced) { audio.hush(); silenced = true }
                 continue
             }
+            silenced = false
             val p = tracker.position ?: continue
             val m = mission ?: Mission(
                 creature = creature,
@@ -204,15 +234,19 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
                 is MissionEvent.EncounterStart -> {
                     yawOffset = view.localYaw() - Math.toRadians(compass.toDouble())
                     view.disturb(0.5f)
+                    // Perceptible quel que soit l'outil, téléphone baissé compris.
+                    audio.glitch()
+                    buzz(context, 90)
                 }
-                is MissionEvent.EncounterEnd, is MissionEvent.PhaseChanged, is MissionEvent.Silence -> Unit
+                is MissionEvent.PhaseChanged -> if (e.phase == Phase.RETREAT && s.encounter) buzz(context, 40, 120, 40)
+                is MissionEvent.EncounterEnd, is MissionEvent.Silence -> Unit
                 is MissionEvent.TelegraphStart -> audio.telegraph(if (s.cycle <= 1) 0.7f else 1f)
                 is MissionEvent.TelegraphCancel -> audio.telegraphStop()
                 is MissionEvent.PassThrough -> {
                     audio.telegraphStop()
                     audio.passThrough()
-                    vibrateOnce(context)
-                    view.passThrough()
+                    buzz(context, 250)
+                    view.disturb(0.8f)
                     jamUntil = nowNs + (tuning.jam * 1e9).toLong()
                 }
                 is MissionEvent.HoldBroken -> view.disturb(0.7f)
@@ -225,7 +259,7 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
                         launch {
                             repeat(3) {
                                 cameraView?.torch = false; delay(200)
-                                cameraView?.torch = tool == Tool.LAMP && state.battery > 0; delay(250)
+                                cameraView?.torch = torchWanted(); delay(250)
                             }
                         }
                     }
@@ -251,7 +285,8 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
             if (s.encounter) {
                 val rel = s.creature - s.anchor
                 val a = yawOffset + Math.toRadians(rel.bearing)
-                view.setTarget((sin(a) * rel.length).toFloat(), (-cos(a) * rel.length).toFloat(), s.creatureSpeed > 0.05)
+                view.setTarget((sin(a) * rel.length).toFloat(), (-cos(a) * rel.length).toFloat(),
+                    moving = s.creatureSpeed > 0.05, travel = s.phase == Phase.RETREAT)
             }
 
             // Sons continus
@@ -277,7 +312,7 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
 
     // --- Effets liés à l'outil en main
     val footage = tool == Tool.CAMCORDER && !notebookOpen
-    val torch = tool == Tool.LAMP && !notebookOpen && !calibrating && !inBackground && state.battery > 0
+    val torch = torchWanted()
     LaunchedEffect(footage, calibrating, cameraView) {
         view.footage = footage && !calibrating
         cameraView?.footageMode = footage || calibrating
@@ -323,23 +358,33 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
         onDispose { sm.unregisterListener(listener) }
     }
 
-    fun conclude() {
+    /** [giveUp] : voir le résultat sans attendre le réseau ; le carnet partira à la prochaine enquête. */
+    fun conclude(giveUp: Boolean = false) {
         if (sending) return
         sending = true
+        sendError = null
         scope.launch {
             val s = state
             val answer = if (undecided) null else guess
+            fun local(ranked: Boolean, note: String) =
+                Scoring.score(creature, answer, checked, s.shown, s.filmSeconds, s.contacts, ranked, note)
             val v = if (hunt.id <= 0) {
-                Scoring.score(creature, answer, checked, s.shown, s.filmSeconds, s.contacts, false, "Enquête hors ligne, non classée.")
+                local(false, "Enquête hors ligne, non classée.")
+            } else if (giveUp) {
+                PendingNotebook.save(context, hunt.id, Api.notebookBody(answer, checked, s.shown, s.filmSeconds, s.contacts))
+                local(false, "Carnet en attente : il sera envoyé à ta prochaine enquête.")
             } else try {
                 Api.submitNotebook(player.token, hunt.id, answer, checked, s.shown, s.filmSeconds, s.contacts)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Scoring.score(
-                    creature, answer, checked, s.shown, s.filmSeconds, s.contacts, false,
-                    "Le serveur n'a pas reçu ton carnet (${e.message ?: "réseau"}) : enquête non classée."
-                )
+                if (e is ApiException && e.code == 409) {
+                    local(true, "Ton carnet était déjà arrivé.") // la réponse précédente s'était perdue
+                } else {
+                    sendError = if (e is ApiException) e.message ?: "Erreur du serveur." else "Pas de réseau ici."
+                    sending = false
+                    return@launch
+                }
             }
             Progress.markPlayed(context)
             verdict = v
@@ -351,8 +396,9 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
 
     BackHandler {
         when {
-            verdict != null -> onExit()
+            verdict != null || !noticeSeen -> onExit()
             sending -> Unit
+            sendError != null -> sendError = null
             confirmQuit -> confirmQuit = false
             notebookOpen && ended == null -> notebookOpen = false
             else -> confirmQuit = true
@@ -460,6 +506,18 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
                 onSelect = { tool = if (tool == it) Tool.NONE else it },
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
+            val presence = when {
+                state.phase == Phase.RETREAT && state.cycle > 0 -> Texts.LEAVING
+                state.encounter -> Texts.HERE
+                else -> null
+            }
+            presence?.let {
+                Text(
+                    it, color = Color(0xFFF1E6CF), fontFamily = FontFamily.Monospace, fontSize = 13.sp,
+                    modifier = Modifier.align(Alignment.TopStart).systemBarsPadding().padding(top = 22.dp, start = 12.dp)
+                        .background(Color(0xB3000000), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
             Column(
                 Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(top = 12.dp, end = 12.dp),
                 horizontalAlignment = Alignment.End,
@@ -471,12 +529,23 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
                 }
                 if (menuOpen) {
                     TopChip("Réglage du sol") { menuOpen = false; calibStep = CalibStep.AIM }
-                    TopChip("Écran technique") { menuOpen = false; debug = !debug }
+                    // Il montre les signes et le comportement : en mission de test seulement.
+                    if (hunt.test) TopChip("Écran technique") { menuOpen = false; debug = !debug }
                     TopChip("✕ Quitter") { menuOpen = false; confirmQuit = true }
                 }
             }
-            if (debug) DebugPanel(state, tracker, Modifier.align(Alignment.CenterStart))
+            if (hunt.test && debug) DebugPanel(state, tracker, Modifier.align(Alignment.CenterStart))
         }
+        sendError?.let {
+            ConfirmPanel(
+                Texts.SEND_TITLE, Texts.sendBody(it), Texts.SEND_RETRY, Texts.SEND_LATER,
+                onConfirm = { conclude() }, onCancel = { conclude(giveUp = true) },
+            )
+        }
+        if (!noticeSeen) ConfirmPanel(
+            Texts.NOTICE_TITLE, Texts.NOTICE_BODY, Texts.NOTICE_YES, Texts.NOTICE_NO,
+            onConfirm = { Progress.markNotice(context); noticeSeen = true }, onCancel = onExit,
+        )
         if (confirmQuit) ConfirmPanel(
             Texts.QUIT_TITLE, Texts.QUIT_BODY, Texts.QUIT_YES, Texts.QUIT_NO,
             onConfirm = onExit, onCancel = { confirmQuit = false }, confirmIsMain = false,
@@ -506,15 +575,18 @@ private fun DebugPanel(s: MissionState, tracker: PlayerTracker, modifier: Modifi
 private object Progress {
     private fun prefs(c: Context) = c.getSharedPreferences("progress", Context.MODE_PRIVATE)
     fun hasPlayed(c: Context) = prefs(c).getBoolean("played", false)
+    fun noticeSeen(c: Context) = prefs(c).getBoolean("notice", false)
+    fun markNotice(c: Context) = prefs(c).edit().putBoolean("notice", true).apply()
     fun markPlayed(c: Context) = prefs(c).edit().putBoolean("played", true).apply()
 }
 
-private fun vibrateOnce(context: Context) {
+/** Vibration : durées en ms, alternant vibration et pause. */
+private fun buzz(context: Context, vararg ms: Long) {
     val vibrator = if (Build.VERSION.SDK_INT >= 31) {
         (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
     } else {
         @Suppress("DEPRECATION")
         context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
     }
-    vibrator.vibrate(VibrationEffect.createOneShot(250, VibrationEffect.DEFAULT_AMPLITUDE))
+    vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, *ms), -1))
 }

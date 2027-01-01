@@ -12,7 +12,7 @@ object Texts {
         HintId.USE_EMF -> "Sors l'EMF, baisse le téléphone et suis les bips."
         HintId.STOP_NEAR -> "Elle est proche. Arrête-toi."
         HintId.FIRST_MANIFEST -> "Le caméscope te la montre. Les autres outils te disent ce qu'elle est."
-        HintId.FIRST_TELEGRAPH -> "Filme-la, ou éloigne-toi."
+        HintId.FIRST_TELEGRAPH -> "Elle va passer. Filme-la, ou laisse-la faire."
         HintId.FIRST_RETREAT -> "Elle s'éloigne. Ouvre le carnet."
         HintId.WALK_A_BIT -> "Elle ne viendra pas tant que tu restes là. Marche un peu."
         HintId.TRY_TOOL -> "Tu n'as pas encore essayé : ${toolName(tool)}."
@@ -40,6 +40,22 @@ object Texts {
     const val WALKING = "Regarde où tu marches"
     const val TOO_FAST = "Ralentis"
     const val TOO_FAST_WHY = "Rien ne presse : elle est plus lente que toi."
+
+    const val HERE = "◉ ELLE EST LÀ"
+    const val LEAVING = "◌ ELLE S'ÉLOIGNE"
+
+    const val NOTICE_TITLE = "Avant de commencer"
+    const val NOTICE_BODY = "L'image grésille, la lampe vacille et des sons arrivent sans prévenir. Évite si tu es " +
+        "sensible aux lumières qui clignotent.\n\nMarche téléphone baissé, reste sur les chemins ouverts au public, " +
+        "et joue à plusieurs la nuit."
+    const val NOTICE_YES = "C'EST PARTI"
+    const val NOTICE_NO = "RETOUR À LA CARTE"
+
+    const val SEND_TITLE = "Ton carnet n'est pas parti"
+    const val SEND_RETRY = "RÉESSAYER"
+    const val SEND_LATER = "ENVOYER PLUS TARD"
+    fun sendBody(why: String) = "$why\n\nTu peux réessayer, ou voir le résultat maintenant : " +
+        "le carnet sera envoyé à ta prochaine enquête."
 
     const val QUIT_TITLE = "Quitter l'enquête ?"
     const val QUIT_BODY = "Rien ne sera enregistré. Pour garder ton enquête, conclus-la dans le carnet."

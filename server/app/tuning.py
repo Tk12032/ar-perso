@@ -34,6 +34,7 @@ GROUPS = [
         Setting("retreat_dist", "Distance du retrait", "m", 18.0, 10, 60),
         Setting("retreat_speed", "Vitesse du retrait", "m/s", 1.2, 0.3, 1.5, 0.1),
         Setting("min_steps", "Pas à faire pour qu'elle revienne", "pas", 12, 0, 100),
+        Setting("min_move", "Mètres à parcourir pour qu'elle revienne", "m", 6.0, 0, 30),
         Setting("approach_hold", "Elle attend à cette distance sans ces pas", "m", 15.0, 8, 45),
     ]),
     ("Rencontre", [
@@ -54,7 +55,6 @@ GROUPS = [
         Setting("hold_max", "Caméscope : emprise complète", "s", 6.0, 1, 30, 0.5),
         Setting("hold_back", "Caméscope : emprise qui la fige de nouveau", "s", 3.0, 0.5, 30, 0.5),
         Setting("emf_reach", "EMF : portée en marchant", "m", 45.0, 10, 200),
-        Setting("emf_reach_near", "EMF : portée en rencontre", "m", 12.0, 5, 60),
         Setting("battery", "Lampe : batterie pour la mission", "s", 45.0, 5, 600),
         Setting("question_cd", "Radio : délai entre deux questions", "s", 8.0, 2, 60),
         Setting("voice_first", "Radio : chance de réponse à la 1re question", "0 à 1", 0.6, 0, 1, 0.05),
@@ -78,7 +78,7 @@ ORDER = [
     ("start_min", "start_max", False), ("start_max", "leash", True), ("manifest", "manifest_max", True),
     ("approach_min", "approach_max", False), ("near", "encounter_leave", False), ("near", "approach_hold", False), ("near", "retreat_dist", False),
     ("contact_dist", "near", False), ("telegraph", "contact_after", True), ("contact_after", "manifest_max", False),
-    ("hold_back", "hold_max", True), ("emf_reach_near", "emf_reach", True), ("tape_warn", "tape", False),
+    ("hold_back", "hold_max", True), ("tape_warn", "tape", False),
 ]
 
 

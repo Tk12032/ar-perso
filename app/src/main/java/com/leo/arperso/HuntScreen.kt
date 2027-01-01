@@ -158,6 +158,7 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
             val f = fix
             val isTest = test || immediate || zone == null || zone.id == 0
             var hunt = try {
+                PendingNotebook.flush(context, player.token)
                 Api.startHunt(player.token, zone?.id ?: 0, f?.lat, f?.lon, test = isTest)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -184,7 +185,7 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
             // un cercle de 40 m autour de lui, pour que la mission ne s'arrête pas en le croyant parti.
             val missionZone = if (zone != null && (f == null || zone.contains(f.lat, f.lon))) zone
                 else f?.let { localTestZone(it.lat, it.lon) }
-            onEncounter(hunt.copy(immediate = immediate || hunt.lairLat == null, zone = missionZone ?: hunt.zone))
+            onEncounter(hunt.copy(immediate = immediate || hunt.lairLat == null, zone = missionZone ?: hunt.zone, test = isTest))
         }
     }
 

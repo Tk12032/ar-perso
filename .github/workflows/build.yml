@@ -67,8 +67,9 @@ jobs:
           python -m pytest
 
   build:
-    needs: changes
-    if: needs.changes.outputs.app == 'true'
+    needs: [changes, server-tests]
+    # Tests du serveur sautés : on continue. Tests en échec : rien n'est publié.
+    if: ${{ !cancelled() && needs.changes.outputs.app == 'true' && needs.server-tests.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -44,7 +44,7 @@ data class Tuning(
     val contactDist: Double = 2.5, val contactFirst: Double = 90.0, val contactGap: Double = 75.0,
     val contactAfter: Double = 15.0, val contactMax: Int = 4, val telegraph: Double = 3.0, val jam: Double = 5.0,
     val holdMax: Double = 6.0, val holdBack: Double = 3.0, val switchTime: Double = 0.8,
-    val emfReach: Double = 45.0, val emfReachNear: Double = 12.0, val battery: Double = 45.0,
+    val emfReach: Double = 45.0, val battery: Double = 45.0,
     val questionCd: Double = 8.0, val voiceFirst: Double = 0.6,
     val tape: Double = 600.0, val tapeWarn: Double = 480.0, val exitMargin: Double = 10.0, val exitTime: Double = 30.0,
     val runSpeed: Double = 2.2, val hintGap: Double = 90.0,
@@ -52,6 +52,8 @@ data class Tuning(
     val neutralTint: Boolean = true,
     /** Durée minimale de l'approche : le creux entre deux manifestations. */
     val approachMin: Double = 50.0,
+    /** Mètres à parcourir depuis le dernier retrait, en plus des pas : piétiner ou tourner en rond ne suffit pas. */
+    val minMove: Double = 6.0,
 ) {
     companion object {
         /** Lit les clés en snake_case du serveur ; une clé absente garde sa valeur par défaut. */
@@ -68,11 +70,12 @@ data class Tuning(
                 v("contact_dist", d.contactDist), v("contact_first", d.contactFirst), v("contact_gap", d.contactGap),
                 v("contact_after", d.contactAfter), o.optInt("contact_max", d.contactMax), v("telegraph", d.telegraph), v("jam", d.jam),
                 v("hold_max", d.holdMax), v("hold_back", d.holdBack), v("switch_time", d.switchTime),
-                v("emf_reach", d.emfReach), v("emf_reach_near", d.emfReachNear), v("battery", d.battery),
+                v("emf_reach", d.emfReach), v("battery", d.battery),
                 v("question_cd", d.questionCd), v("voice_first", d.voiceFirst),
                 v("tape", d.tape), v("tape_warn", d.tapeWarn), v("exit_margin", d.exitMargin), v("exit_time", d.exitTime),
                 v("run_speed", d.runSpeed), v("hint_gap", d.hintGap),
                 o.optBoolean("neutral_tint", d.neutralTint), v("approach_min", d.approachMin),
+                v("min_move", d.minMove),
             )
         }
     }

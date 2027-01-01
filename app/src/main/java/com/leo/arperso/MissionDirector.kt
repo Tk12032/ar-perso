@@ -26,7 +26,17 @@ class MissionDirector(private val tuning: Tuning, firstMission: Boolean, immedia
     private var postponedUntil = 0.0
     private var contactAfter = tuning.contactAfter
 
-    val walkedEnough get() = steps >= tuning.minSteps
+    private var from: Vec? = null // position au début du retrait (ou de la mission)
+    private var moved = 0.0
+
+    /** Assez de pas, et assez de chemin : tourner en rond sur place ne la fait pas revenir. */
+    val walkedEnough get() = steps >= tuning.minSteps && moved >= tuning.minMove
+
+    /** Position du joueur : retient jusqu'où il s'est éloigné de son point de départ. */
+    fun move(player: Vec) {
+        val f = from ?: player.also { from = it }
+        moved = maxOf(moved, (player - f).length)
+    }
     /**
      * Elle a assez rôdé : elle peut venir se manifester. Sans ce minimum, un joueur qui marche vers elle
      * la rejoint en quelques secondes et il n'y a plus de creux entre deux manifestations.
@@ -60,6 +70,8 @@ class MissionDirector(private val tuning: Tuning, firstMission: Boolean, immedia
         if (phase == Phase.RETREAT) return false
         steps = 0
         sinceSteps = 0.0
+        from = null
+        moved = 0.0
         return go(Phase.RETREAT)
     }
 
@@ -136,7 +148,7 @@ class HintSystem(private val tuning: Tuning, private val firstMission: Boolean) 
             HintId.ENTER to true,
             HintId.USE_EMF to (c.phase == Phase.CALM || c.phase == Phase.APPROACH),
             HintId.FIRST_MANIFEST to (c.phase == Phase.MANIFEST && c.encounter),
-            HintId.STOP_NEAR to (c.distance <= 12.0 && !c.encounter && (c.phase == Phase.APPROACH || c.phase == Phase.MANIFEST)),
+            HintId.STOP_NEAR to (c.distance <= 12.0 && !c.encounter && c.phase == Phase.MANIFEST),
             HintId.FIRST_RETREAT to (c.phase == Phase.RETREAT),
         )) if (now && given.add(id)) { busy = SHOW; return listOf(MissionEvent.Hint(id)) }
 

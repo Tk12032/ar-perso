@@ -277,9 +277,9 @@ Les nombres de la section 5 sont renvoyés par `POST /api/hunts` dans un objet `
 | contact_after | 15 s | contact_max | 4 |
 | telegraph | 3 s | jam | 5 s |
 | hold_max / hold_back | 6 / 3 s | switch_time | 0,8 s |
-| emf_reach / emf_reach_near | 45 / 12 m | battery | 45 s |
+| emf_reach | 45 m, partout (12 m en rencontre écarté : l'EMF semblait dire qu'elle partait) | battery | 45 s |
 | question_cd | 8 s | voice_first | 0,6 |
-| approach_min | 50 s (ajouté après simulation) | | |
+| approach_min | 50 s (ajouté après simulation) | min_move | 6 m (ajouté après relecture) |
 | tape / tape_warn | 600 / 480 s | exit_margin / exit_time | 10 m / 30 s |
 | run_speed | 2,2 | hint_gap | 90 s |
 

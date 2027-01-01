@@ -43,30 +43,28 @@ class GhoulView(verticalFovDeg: Double) {
     @Volatile private var targetZ = -5f
     @Volatile private var targetMoving = false
     @Volatile private var snap = true
-    @Volatile private var passRequested = false
+    @Volatile private var targetTravel = false
     @Volatile private var tanV = tanHalf(verticalFovDeg)
 
     private val m = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f) // orientation caméra, ligne par ligne
     private var hasOrientation = false
     private var x = 0f
     private var z = -5f
-    private var passTime = -1f
-    private var passFromX = 0f
-    private var passFromZ = 0f
+    private var facing = 0f
     private var lastNanos = 0L
     private var currentAnim: String? = null
 
     fun setFov(verticalDeg: Double) { tanV = tanHalf(verticalDeg) }
 
-    /** Position voulue dans le repère 3D (x à droite, z vers l'arrière). */
-    fun setTarget(x: Float, z: Float, moving: Boolean) {
-        targetX = x; targetZ = z; targetMoving = moving
+    /**
+     * Position voulue dans le repère 3D (x à droite, z vers l'arrière).
+     * [travel] : elle passe ou s'en va, donc elle regarde où elle va ; sinon elle fait face au joueur.
+     */
+    fun setTarget(x: Float, z: Float, moving: Boolean, travel: Boolean) {
+        targetX = x; targetZ = z; targetMoving = moving; targetTravel = travel
     }
 
     fun disturb(amount: Float) { glitch = maxOf(glitch, amount) }
-
-    /** Elle traverse l'objectif et ressort derrière le joueur. */
-    fun passThrough() { passRequested = true; disturb(0.8f) }
 
     /** Angle de la visée dans le repère 3D (0 = -Z, positif vers la droite), en radians. */
     fun localYaw(): Double {
@@ -108,46 +106,31 @@ class GhoulView(verticalFovDeg: Double) {
             Float4(m[2], m[5], m[8], 0f),
             Float4(0f, 0f, 0f, 1f)
         )
-        if (passRequested) {
-            passRequested = false
-            passTime = 0f
-            passFromX = x; passFromZ = z
-        }
-        if (!present && passTime < 0f) {
+        if (!present) {
             ghoul.isVisible = false
             shadow.isVisible = false
             framed = false
             return
         }
 
-        var facingX = -x
-        var facingZ = -z
-        if (passTime >= 0f) {
-            // Ligne droite à travers l'objectif, sans s'arrêter devant.
-            passTime += dt
-            val k = (passTime / PASS_SECONDS).coerceAtMost(1f)
-            val len = hypot(passFromX, passFromZ).coerceAtLeast(0.5f)
-            val endX = -passFromX / len * 3.5f
-            val endZ = -passFromZ / len * 3.5f
-            x = passFromX + (endX - passFromX) * k
-            z = passFromZ + (endZ - passFromZ) * k
-            facingX = endX - passFromX
-            facingZ = endZ - passFromZ
-            if (k >= 1f) passTime = -1f
-        } else if (snap) {
+        if (snap) {
             x = targetX; z = targetZ; snap = false
         } else {
             // On rejoint en douceur la position de la mission (mise à jour 10 fois par seconde).
-            val k = (dt * 5f).coerceAtMost(1f)
-            x += (targetX - x) * k
-            z += (targetZ - z) * k
+            val k = (dt * if (targetTravel) 12f else 5f).coerceAtMost(1f)
+            val dx = targetX - x
+            val dz = targetZ - z
+            if (targetTravel && hypot(dx, dz) > 0.03f) facing = atan2(dx, dz)
+            x += dx * k
+            z += dz * k
         }
-        play(ghoul, if (targetMoving || passTime >= 0f) "Walk" else "Idle")
+        if (!targetTravel) facing = atan2(-x, -z)
+        play(ghoul, if (targetMoving) "Walk" else "Idle")
         framed = footage && inView(x, -phoneHeight + 1.25f, z)
 
         ghoul.isVisible = footage
         ghoul.position = Position(x, -phoneHeight, z)
-        ghoul.rotation = Rotation(0f, Math.toDegrees(atan2(facingX, facingZ).toDouble()).toFloat(), 0f)
+        ghoul.rotation = Rotation(0f, Math.toDegrees(facing.toDouble()).toFloat(), 0f)
         shadow.isVisible = footage
         shadow.position = Position(x, -phoneHeight, z)
     }
@@ -159,9 +142,11 @@ class GhoulView(verticalFovDeg: Double) {
         currentAnim = name
     }
 
+    /** Direction visée, à plat. Téléphone presque à l'horizontale : le haut de l'écran, comme la boussole. */
     private fun forward(): Pair<Float, Float> {
-        val fx = -m[2]
-        val fz = -m[8]
+        var fx = -m[2]
+        var fz = -m[8]
+        if (hypot(fx, fz) < 0.35f) { fx = m[1]; fz = m[7] }
         val len = hypot(fx, fz)
         return if (len < 0.01f) 0f to -1f else (fx / len) to (fz / len)
     }
@@ -175,7 +160,6 @@ class GhoulView(verticalFovDeg: Double) {
     }
 
     private companion object {
-        const val PASS_SECONDS = 0.7f
         fun tanHalf(deg: Double) = tan(Math.toRadians(deg / 2.0)).toFloat()
     }
 }

@@ -11,7 +11,8 @@ import kotlin.random.Random
 class MissionTest {
 
     private class Game(
-        val creature: Creature = Creature.RED, tuning: Tuning = Tuning(), radius: Double = 40.0,
+        // minMove = 0 : ici le joueur piétine sur place ; la règle de distance a son propre test.
+        val creature: Creature = Creature.RED, tuning: Tuning = Tuning(minMove = 0.0), radius: Double = 40.0,
         var player: Vec = Vec(0.0, 0.0), start: Vec? = null, immediate: Boolean = false, first: Boolean = false,
         seed: Int = 1, val inZone: (Vec) -> Boolean = { it.length <= radius },
     ) {
@@ -108,6 +109,28 @@ class MissionTest {
             assertTrue(g.hints().any { it.id == HintId.WALK_A_BIT })
             g.steps += 12
             assertTrue("$c $r : elle vient après 12 pas", g.until(60.0) { g.s.encounter })
+        }
+    }
+
+    /** Piétiner ou tourner dans un rond de 2 m ne suffit pas ; marcher 7 m, oui. */
+    @Test fun tournerEnRondNeLaFaitPasVenir() {
+        for (c in Creature.entries) {
+            val g = Game(c, Tuning())
+            g.run(150.0) { g.steps += 1; g.player = unit(g.s.elapsed * 40) * 2.0 }
+            assertEquals("$c", 0, g.count(MissionEvent.EncounterStart))
+            g.player = Vec(0.0, 7.5)
+            assertTrue("$c vient après un vrai déplacement", g.until(90.0) { g.s.encounter })
+        }
+    }
+
+    /** L'EMF ne doit pas chuter au moment où la rencontre commence : on croirait qu'elle est partie. */
+    @Test fun lEmfNeChutePasALaRencontre() {
+        for (c in Creature.entries) {
+            val g = Game(c); g.tool = Tool.EMF; g.lookAt = 0.0; g.steps += 12
+            var before = 0
+            assertTrue(g.until(150.0) { if (!g.s.encounter) before = g.s.emfLevel; g.s.encounter })
+            g.tick()
+            assertTrue("$c : $before puis ${g.s.emfLevel}", before >= 3 && g.s.emfLevel >= before)
         }
     }
 

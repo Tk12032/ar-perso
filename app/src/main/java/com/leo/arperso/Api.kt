@@ -104,7 +104,31 @@ data class Hunt(
     val behavior: Behavior = Behavior.forCreature(creature),
     /** Réglages de jeu envoyés par le serveur. */
     val tuning: Tuning = Tuning(),
+    /** Mission lancée depuis le menu TEST ou l'admin : jamais classée. */
+    val test: Boolean = false,
 )
+
+/** Carnet qui n'a pas pu partir, gardé sur le téléphone jusqu'au prochain envoi réussi. */
+object PendingNotebook {
+    private fun prefs(c: Context) = c.getSharedPreferences("pending_notebook", Context.MODE_PRIVATE)
+    fun save(c: Context, huntId: Int, body: JSONObject) =
+        prefs(c).edit().putInt("hunt", huntId).putString("body", body.toString()).apply()
+
+    fun clear(c: Context) = prefs(c).edit().clear().apply()
+
+    /** Renvoie le carnet en attente, s'il y en a un. Sans réseau, il reste en attente. */
+    suspend fun flush(c: Context, token: String) {
+        val body = prefs(c).getString("body", null) ?: return
+        try {
+            Api.postNotebook(token, prefs(c).getInt("hunt", 0), JSONObject(body))
+        } catch (e: ApiException) {
+            if (e.code >= 500) return // refusé pour de bon (déjà reçu, inconnu…) : inutile d'insister
+        } catch (e: java.io.IOException) {
+            return
+        }
+        clear(c)
+    }
+}
 
 data class Command(val id: Int, val kind: String)
 
@@ -192,13 +216,12 @@ object Api {
     suspend fun submitNotebook(
         token: String, huntId: Int, guess: Creature?, checked: Set<Ev>, shown: Set<Ev>, filmSeconds: Double, contacts: Int,
     ): Verdict {
-        val body = JSONObject()
-            .put("guess", guess?.key ?: "unknown")
-            .put("evidences", JSONArray(checked.map { it.key }))
-            .put("shown", JSONArray(shown.map { it.key }))
-            .put("film_s", filmSeconds)
-            .put("contacts", contacts)
-        val r = call("POST", "/api/hunts/$huntId/notebook", token, body)
+        val r = postNotebook(token, huntId, notebookBody(guess, checked, shown, filmSeconds, contacts))
+        // Serveur pas encore à jour : il a noté le carnet à l'ancienne, sans le détail.
+        if (!r.has("proof")) return Scoring.score(
+            Creature.of(r.getString("creature")), guess, checked, shown, filmSeconds, contacts, false,
+            "Le serveur n'est pas encore à jour : enquête non classée."
+        )
         return Verdict(
             score = r.getInt("score"),
             proofPoints = r.getInt("proof"),
@@ -213,6 +236,17 @@ object Api {
             note = if (r.isNull("note")) null else r.getString("note"),
         )
     }
+
+    fun notebookBody(guess: Creature?, checked: Set<Ev>, shown: Set<Ev>, filmSeconds: Double, contacts: Int): JSONObject =
+        JSONObject()
+            .put("guess", guess?.key ?: "unknown")
+            .put("evidences", JSONArray(checked.map { it.key }))
+            .put("shown", JSONArray(shown.map { it.key }))
+            .put("film_s", filmSeconds)
+            .put("contacts", contacts)
+
+    suspend fun postNotebook(token: String, huntId: Int, body: JSONObject): JSONObject =
+        call("POST", "/api/hunts/$huntId/notebook", token, body)
 
     /** Classement général, du premier au dernier. [RankRow.me] est à remplir par l'écran, qui connaît le pseudo. */
     suspend fun leaderboard(): List<RankRow> {

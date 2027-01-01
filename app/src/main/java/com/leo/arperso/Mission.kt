@@ -98,6 +98,7 @@ class Mission(
 
         // 1. Phase et rencontre
         val before = anchor ?: input.player
+        director.move(input.player)
         var phaseChanged = director.tick(
             dt, (sim.position - before).length, newSteps, evidence.reading || telegraph >= 0, noApproach > 0
         )
@@ -339,7 +340,7 @@ class Mission(
         val jammed = jammed()
         val near = anchor != null
         val emf = if (!emfInHand || jammed) 0.0
-        else EvidenceModel.emfStrength(to.length, rel, if (near) tuning.emfReachNear else tuning.emfReach)
+        else EvidenceModel.emfStrength(to.length, rel, tuning.emfReach)
         return MissionState(
             phase = director.phase, cycle = director.cycle, elapsed = elapsed, encounter = near,
             anchor = here, creature = sim.position, creatureSpeed = sim.speed, activity = sim.activity,
