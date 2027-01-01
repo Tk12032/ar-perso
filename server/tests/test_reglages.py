@@ -24,7 +24,7 @@ def test_same_keys_and_defaults_as_the_app():
     keys = re.findall(r'(?:v|optInt|optBoolean)\("(\w+)", d\.(\w+)\)', source)
     parse = {"true": True, "false": False}
     assert {k: parse.get(props[p]) if props[p] in parse else float(props[p]) for k, p in keys} == tuning.DEFAULTS
-    assert len(keys) == len(props) == 37
+    assert len(keys) == len(props) == len(tuning.DEFAULTS)
 
 
 def test_defaults_respect_their_own_rules():
