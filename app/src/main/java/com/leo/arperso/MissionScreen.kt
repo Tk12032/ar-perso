@@ -15,7 +15,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -455,13 +453,13 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
                 Tool.NONE -> Unit
             }
             if (mission != null && (moving || state.tooFast)) WalkingVeil(state.tooFast)
+            HintBanner(if (mission == null) "Je cherche ta position… Reste à l'air libre." else hint)
             ToolBar(
                 current = tool,
                 battery = state.battery,
                 onSelect = { tool = if (tool == it) Tool.NONE else it },
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
-            HintBanner(if (mission == null) "Je cherche ta position… Reste à l'air libre." else hint)
             Column(
                 Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(top = 12.dp, end = 12.dp),
                 horizontalAlignment = Alignment.End,
@@ -479,7 +477,10 @@ private fun MissionContent(hunt: Hunt, player: Player, onExit: () -> Unit) {
             }
             if (debug) DebugPanel(state, tracker, Modifier.align(Alignment.CenterStart))
         }
-        if (confirmQuit) QuitDialog(onStay = { confirmQuit = false }, onQuit = onExit)
+        if (confirmQuit) ConfirmPanel(
+            Texts.QUIT_TITLE, Texts.QUIT_BODY, Texts.QUIT_YES, Texts.QUIT_NO,
+            onConfirm = onExit, onCancel = { confirmQuit = false }, confirmIsMain = false,
+        )
     }
 }
 
@@ -499,25 +500,6 @@ private fun DebugPanel(s: MissionState, tracker: PlayerTracker, modifier: Modifi
         color = Color(0xFF7CFF8A), fontFamily = FontFamily.Monospace, fontSize = 11.sp,
         modifier = modifier.padding(12.dp).background(Color(0xCC000000), RoundedCornerShape(8.dp)).padding(8.dp)
     )
-}
-
-@Composable
-private fun QuitDialog(onStay: () -> Unit, onQuit: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0xCC000000)).clickable(onClick = onStay)) {
-        Column(
-            Modifier.align(Alignment.Center).padding(32.dp).background(Color(0xFF1C1C1C), RoundedCornerShape(16.dp)).padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                "Quitter sans conclure ?\nRien ne sera enregistré.", color = Color.White, fontSize = 16.sp,
-                textAlign = TextAlign.Center
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TopChip("RESTER", onStay)
-                TopChip("QUITTER", onQuit)
-            }
-        }
-    }
 }
 
 /** Ce que le joueur a déjà vécu (pour n'expliquer qu'une fois). */

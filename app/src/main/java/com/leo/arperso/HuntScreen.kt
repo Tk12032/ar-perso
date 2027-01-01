@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
@@ -116,6 +117,9 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
     var forceInside by remember { mutableStateOf(false) }
     var showRadar by remember { mutableStateOf(false) }
     var showTest by remember { mutableStateOf(false) }
+    var showRanking by remember { mutableStateOf(false) }
+    var ranking by remember { mutableStateOf<List<RankRow>?>(null) }
+    var rankingError by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var starting by remember { mutableStateOf(false) }
     var emptyZoneId by remember { mutableStateOf<Int?>(null) } // zone déjà fouillée, vide cette heure-ci
@@ -176,11 +180,24 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
                 val (la, lo) = offset(f.lat, f.lon, 25.0 + Random.nextDouble(15.0), Random.nextDouble(360.0))
                 hunt = hunt.copy(lairLat = la, lairLon = lo)
             }
-            // Zone de la mission : celle choisie sur la carte ; en test sans zone réelle, une zone de 40 m autour du joueur.
-            val missionZone = if (zone != null && zone.id != 0 && !immediate) zone
-                else if (zone != null && zone.id == 0) zone
+            // Lieu de la mission : celui choisi sur la carte si le joueur y est vraiment ; sinon (tests à distance),
+            // un cercle de 40 m autour de lui, pour que la mission ne s'arrête pas en le croyant parti.
+            val missionZone = if (zone != null && (f == null || zone.contains(f.lat, f.lon))) zone
                 else f?.let { localTestZone(it.lat, it.lon) }
             onEncounter(hunt.copy(immediate = immediate || hunt.lairLat == null, zone = missionZone ?: hunt.zone))
+        }
+    }
+
+    // Classement : rechargé à chaque ouverture (l'ancien reste affiché en attendant).
+    LaunchedEffect(showRanking) {
+        if (!showRanking) return@LaunchedEffect
+        rankingError = null
+        try {
+            ranking = Api.leaderboard().map { it.copy(me = it.pseudo == player.pseudo) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (ranking == null) rankingError = Texts.RANKING_ERROR
         }
     }
 
@@ -240,13 +257,14 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
             }
         }
 
-        // En-tête : pseudo, menu test
+        // En-tête : pseudo, classement, menu test
         Row(
             Modifier.align(Alignment.TopCenter).systemBarsPadding().padding(12.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Chip("● ${player.pseudo}", Green)
-            Spacer(Modifier.weight(1f))
+            Box(Modifier.weight(1f)) { Chip("● ${player.pseudo}", Green) }
+            Chip("CLASSEMENT", Color.White) { showTest = false; showRanking = true }
             Chip(if (showTest) "✕ TEST" else "TEST", Color.White) { showTest = !showTest }
         }
         if (showTest) {
@@ -278,6 +296,8 @@ fun HuntScreen(player: Player, onEncounter: (Hunt) -> Unit) {
                     .clickable { message = null }
             )
         }
+
+        if (showRanking) LeaderboardScreen(ranking, rankingError, onClose = { showRanking = false })
     }
 }
 
@@ -557,12 +577,17 @@ private fun Mono(text: String, color: Color, modifier: Modifier = Modifier, size
 
 @Composable
 private fun Chip(text: String, color: Color, onClick: (() -> Unit)? = null) {
-    Text(
-        text, color = color, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-        modifier = Modifier.background(Color(0xB3000000), RoundedCornerShape(10.dp))
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-    )
+    Box(
+        Modifier.background(Color(0xB3000000), RoundedCornerShape(10.dp))
+            .let { if (onClick != null) it.clickable(onClick = onClick).heightIn(min = 48.dp) else it }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text, color = color, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable

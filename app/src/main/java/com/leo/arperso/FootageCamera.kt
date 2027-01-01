@@ -10,7 +10,9 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.widget.FrameLayout
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -21,6 +23,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import java.util.concurrent.Executors
 
 /**
@@ -42,6 +46,27 @@ class FootageCameraView(context: Context, private val lifecycleOwner: LifecycleO
     private var provider: ProcessCameraProvider? = null
     private var previewUseCase: Preview? = null
     private var analysis: ImageAnalysis? = null
+    private var camera: Camera? = null
+    private var released = false
+
+    /**
+     * Vraie lampe du téléphone. CameraX l'éteint à chaque rebranchement et à chaque mise en veille :
+     * elle est rallumée dès que la caméra est de nouveau ouverte. Sans effet sur un téléphone sans lampe.
+     */
+    var torch: Boolean = false
+        set(value) {
+            val changed = field != value
+            field = value
+            if (changed) applyTorch()
+        }
+
+    private var watched: LiveData<CameraState>? = null
+    private val onCameraState = Observer<CameraState> { if (it.type == CameraState.Type.OPEN && torch) applyTorch() }
+
+    private fun applyTorch() {
+        val c = camera ?: return
+        if (c.cameraInfo.hasFlashUnit()) c.cameraControl.enableTorch(torch)
+    }
 
     var footageMode: Boolean = false
         set(value) {
@@ -90,16 +115,27 @@ class FootageCameraView(context: Context, private val lifecycleOwner: LifecycleO
      * fournit jamais sa surface et la caméra entière reste bloquée (écran noir).
      */
     private fun bind() {
+        if (released) return
         val p = provider ?: return
         val a = analysis ?: return
         val useCases = if (footageMode) arrayOf<UseCase>(a) else arrayOf<UseCase>(previewUseCase ?: return, a)
         runCatching {
             p.unbindAll()
-            p.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, *useCases)
+            val c = p.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, *useCases)
+            camera = c
+            watched?.removeObserver(onCameraState)
+            watched = c.cameraInfo.cameraState.also { it.observe(lifecycleOwner, onCameraState) }
+            if (torch) applyTorch()
         }
     }
 
     fun release() {
+        torch = false
+        released = true
+        watched?.removeObserver(onCameraState)
+        // Débranche seulement nos flux : une autre vue caméra peut déjà avoir pris la suite.
+        provider?.let { p -> listOfNotNull(previewUseCase, analysis).forEach { runCatching { p.unbind(it) } } }
+        camera = null
         analysisExecutor.shutdown()
     }
 }
@@ -117,6 +153,7 @@ private class FootageSurface(context: Context) : SurfaceView(context), SurfaceHo
     private var seed = 0x2545F491
     private var frameCount = 0
     private var rollOffset = 0
+    private var lastJump = 0
     private var lastDraw = 0L
     private val paint = Paint().apply { isFilterBitmap = false } // gros pixels bien visibles
     private val src = Rect()
@@ -185,7 +222,11 @@ private class FootageSurface(context: Context) : SurfaceView(context), SurfaceHo
         // Défauts de bande : une zone qui défile et décale les lignes, parfois un « roulement » vertical.
         val bandCenter = (frameCount * 7) % (oh + 60) - 30
         if (rollOffset == 0 && (rnd() and 0x7fffffff) % 120 == 0) rollOffset = oh / 3
-        if (g > 0.5f && (rnd() and 3) == 0) rollOffset = (rnd() and 0x7fffffff) % oh
+        // Sauts d'image espacés d'au moins 0,4 s : jamais plus de 3 par seconde.
+        if (g > 0.5f && frameCount - lastJump >= 6 && (rnd() and 3) == 0) {
+            rollOffset = (rnd() and 0x7fffffff) % oh
+            lastJump = frameCount
+        }
         val roll = rollOffset
         rollOffset = (rollOffset * 0.6f).toInt()
 
