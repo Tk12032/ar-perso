@@ -393,8 +393,8 @@ private fun HorrorContent(hunt: Hunt, onExit: () -> Unit) {
             )
         } else {
         when (tool) {
-            Tool.CAMCORDER -> FootageOverlay(glitch = { director.glitch })
-            Tool.EMF -> EmfScreen(level = emfLevel, searching = searching)
+            Tool.CAMCORDER -> FootageOverlay(glitch = { director.glitch }, tapeSeconds = 0.0, hold = 1.0, jammed = false)
+            Tool.EMF -> EmfScreen(level = emfLevel, jammed = false)
             Tool.LAMP, Tool.RADIO, Tool.THERMO -> Unit
             Tool.NONE -> Hint(
                 if (searching) "Une présence se cache dans la zone.\nSors le détecteur EMF pour la localiser."
@@ -404,6 +404,7 @@ private fun HorrorContent(hunt: Hunt, onExit: () -> Unit) {
         }
         ToolBar(
             current = tool,
+            battery = 1.0,
             onSelect = { tool = if (tool == it) Tool.NONE else it },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
@@ -718,7 +719,7 @@ private class GhoulDirector(
         x = fx * 0.75f
         z = fz * 0.75f
         play(ghoul, "Scream", loop = false)
-        audio.scream()
+        audio.passThrough()
         vibrate()
         shake = 1.5f
         glitch = 1f

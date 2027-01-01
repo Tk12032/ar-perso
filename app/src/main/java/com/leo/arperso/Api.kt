@@ -102,6 +102,8 @@ data class Hunt(
     val lairLon: Double? = null,
     val immediate: Boolean = false,
     val behavior: Behavior = Behavior.forCreature(creature),
+    /** Réglages de jeu envoyés par le serveur. */
+    val tuning: Tuning = Tuning(),
 )
 
 data class Command(val id: Int, val kind: String)
@@ -182,7 +184,43 @@ object Api {
             lairLat = lair?.getDouble("lat"),
             lairLon = lair?.getDouble("lon"),
             behavior = r.optJSONObject("behavior")?.let { Behavior.from(it) } ?: Behavior.forCreature(r.getString("creature")),
+            tuning = Tuning.from(r.optJSONObject("tuning")),
         )
+    }
+
+    /** Envoie le carnet et reçoit le verdict. [guess] = null : « Je ne sais pas ». */
+    suspend fun submitNotebook(
+        token: String, huntId: Int, guess: Creature?, checked: Set<Ev>, shown: Set<Ev>, filmSeconds: Double, contacts: Int,
+    ): Verdict {
+        val body = JSONObject()
+            .put("guess", guess?.key ?: "unknown")
+            .put("evidences", JSONArray(checked.map { it.key }))
+            .put("shown", JSONArray(shown.map { it.key }))
+            .put("film_s", filmSeconds)
+            .put("contacts", contacts)
+        val r = call("POST", "/api/hunts/$huntId/notebook", token, body)
+        return Verdict(
+            score = r.getInt("score"),
+            proofPoints = r.getInt("proof"),
+            identPoints = r.getInt("ident"),
+            filmPoints = r.getInt("film"),
+            creature = Creature.of(r.getString("creature")),
+            guess = guess,
+            checked = checked,
+            shown = shown,
+            contacts = contacts,
+            ranked = r.optBoolean("ranked", true),
+            note = if (r.isNull("note")) null else r.getString("note"),
+        )
+    }
+
+    /** Classement général, du premier au dernier. [RankRow.me] est à remplir par l'écran, qui connaît le pseudo. */
+    suspend fun leaderboard(): List<RankRow> {
+        val arr = call("GET", "/api/leaderboard?limit=50").getJSONArray("players")
+        return List(arr.length()) {
+            val o = arr.getJSONObject(it)
+            RankRow(o.getString("pseudo"), o.optInt("total"), o.optInt("hunts"), o.optInt("identified"))
+        }
     }
 
     suspend fun pullCommands(token: String): List<Command> {
