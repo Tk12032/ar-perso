@@ -1,0 +1,77 @@
+name: FoundFootage
+options:
+  bundleIdPrefix: be.leomangez
+  deploymentTarget: { iOS: "16.0" }
+  createIntermediateGroups: true
+packages:
+  GLTFKit2:
+    url: https://github.com/warrenm/GLTFKit2
+    exactVersion: 0.5.16
+targets:
+  FoundFootage:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - path: ../../app/src/main/assets/models
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: GLTFKit2
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: Found Footage
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Noir }
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Le caméscope et la lampe du jeu utilisent la caméra. Aucune image n'est enregistrée.
+        NSLocationWhenInUseUsageDescription: Le jeu cherche les lieux hantés autour de toi et suit ta position pendant l'enquête.
+        NSMotionUsageDescription: Le jeu suit l'orientation du téléphone pour placer la créature.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: be.leomangez.foundfootage
+        PRODUCT_NAME: FoundFootage
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: false
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Game -lsqlite3
+    preBuildScripts:
+      - name: Compiler le jeu (Kotlin)
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew embedAndSignAppleFrameworkForXcode
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: FoundFootage
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: be.leomangez.foundfootage.uitests
+schemes:
+  FoundFootage:
+    build:
+      targets: { FoundFootage: all, UITests: [test] }
+    run: { config: Debug }
+    test: { config: Debug, targets: [UITests] }
+    archive: { config: Release }
