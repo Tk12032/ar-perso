@@ -1,0 +1,111 @@
+name: Version iPhone
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'ios/**'
+      - '!ios/*.md'
+      - 'app/src/main/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run:
+    working-directory: ios
+
+jobs:
+  # Code partagé, sans Mac : rapide, et donne des images de quelques écrans.
+  apercu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew preview
+      - uses: actions/upload-artifact@v4
+        with: { name: apercu, path: ios/build/preview }
+
+  # Le fichier à installer. Non signé : Sideloadly le signe avec l'identifiant Apple de chaque joueur.
+  ipa:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Règles du jeu, compilées pour iPhone
+        run: ./gradlew iosSimulatorArm64Test
+      - name: Compiler l'appli
+        run: |
+          which xcodegen || brew install xcodegen
+          cd app && xcodegen
+          set -o pipefail
+          xcodebuild build -project FoundFootage.xcodeproj -scheme FoundFootage -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build/xcode \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            MARKETING_VERSION=1.${{ github.run_number }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            | tee ../build/xcodebuild.log | grep -vE '^ *(cd|export|builtin-|/Applications)' | tail -n 120
+      - name: Faire le .ipa
+        run: |
+          cd build && mkdir -p ipa/Payload
+          cp -R xcode/Build/Products/Release-iphoneos/FoundFootage.app ipa/Payload/
+          (cd ipa && zip -qry ../found-footage.ipa Payload)
+          ls -l found-footage.ipa && lipo -info ipa/Payload/FoundFootage.app/FoundFootage
+      - uses: actions/upload-artifact@v4
+        with: { name: found-footage-ipa, path: ios/build/found-footage.ipa }
+
+  simulateur:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Jouer dans le simulateur
+        run: |
+          which xcodegen || brew install xcodegen
+          cd app && xcodegen
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if 'iOS' in k and x['name'].startswith('iPhone') and 'Pro' in x['name']][-1])")
+          xcrun simctl boot "$id" && xcrun simctl location "$id" set 50.4669,4.8675
+          set -o pipefail
+          xcodebuild test -project FoundFootage.xcodeproj -scheme FoundFootage -destination "id=$id" \
+            -derivedDataPath ../build/xcode -resultBundlePath ../build/tests.xcresult CODE_SIGNING_ALLOWED=NO \
+            | tee ../build/xcodebuild.log | grep -E "error:|warning: .*Sources|Test |TEST|BUILD|e: |failed|introuvable" | tail -n 120
+      - name: Récupérer les images
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path build/tests.xcresult --output-path build/images || true
+          cp ~/Library/Logs/DiagnosticReports/FoundFootage* build/images/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulateur, path: ios/build/images }
+
+  # Adresse fixe, toujours à jour. Pas « latest » : ce nom reste à l'APK Android.
+  publier:
+    needs: [ipa, simulateur]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: found-footage-ipa }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iphone
+          name: Found Footage pour iPhone (1.${{ github.run_number }})
+          make_latest: false
+          body: "Installation : https://github.com/${{ github.repository }}/blob/main/ios/INSTALLER.md"
+          files: found-footage.ipa
