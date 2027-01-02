@@ -144,15 +144,15 @@ private final class PaperTiles: MKTileOverlay {
     }
 
     override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {
-        load(url(forTilePath: path), retries: 2, result)
+        fetch(url(forTilePath: path), retries: 2, result)
     }
 
-    private func load(_ url: URL, retries: Int, _ result: @escaping (Data?, Error?) -> Void) {
+    private func fetch(_ url: Foundation.URL, retries: Int, _ result: @escaping (Data?, Error?) -> Void) {
         session.dataTask(with: url) { [self] data, _, error in
             guard let data, let image = CIImage(data: data) else {
                 // MapKit ne redemande pas une tuile ratée : sans nouvel essai, elle resterait vide.
                 guard retries > 0 else { return result(nil, error ?? URLError(.cannotDecodeContentData)) }
-                return DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { self.load(url, retries: retries - 1, result) }
+                return DispatchQueue.global().asyncAfter(deadline: DispatchTime.now() + 1.5) { self.fetch(url, retries: retries - 1, result) }
             }
             let old = image.applyingFilter("CIColorMatrix", parameters: [
                 "inputRVector": CIVector(x: 0.36, y: 0.62, z: 0.12, w: 0),
