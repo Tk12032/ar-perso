@@ -65,6 +65,7 @@ jobs:
         with: { name: found-footage-ipa, path: ios/build/found-footage.ipa }
 
   simulateur:
+    needs: ipa # un Mac après l'autre : deux demandes à la fois se font annuler quand GitHub en manque
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -106,8 +107,9 @@ jobs:
 
   # Adresse fixe, toujours à jour. Pas « latest » : ce nom reste à l'APK Android.
   publier:
-    needs: [ipa, simulateur]
-    if: github.ref == 'refs/heads/main'
+    needs: [simulateur]
+    # La branche de travail publie aussi, pour que des amis testent avant la fusion dans main.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-i0mmhv'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -121,6 +123,8 @@ jobs:
         with:
           tag_name: iphone
           name: Found Footage pour iPhone (1.${{ github.run_number }})
+          target_commitish: ${{ github.sha }}
+          prerelease: true
           make_latest: false
-          body: "Installation : https://github.com/${{ github.repository }}/blob/main/ios/INSTALLER.md"
+          body: "Installation : https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/ios/INSTALLER.md"
           files: found-footage.ipa
