@@ -58,7 +58,7 @@ final class GameTests: XCTestCase {
         sleep(2)
         shot("3-mission")
         tap("CAMÉSCOPE")
-        for i in 1...9 { sleep(2); shot("4-camescope-\(i)") }
+        for i in 10...29 { usleep(700_000); shot("4-camescope-\(i)") } // un tour complet : elle passe forcément dans le cadre
         tap("EMF")
         sleep(2)
         shot("5-emf")
