@@ -14,6 +14,11 @@ Règles complètes : [docs/game-design.md](docs/game-design.md). Concepts passé
 Télécharger le dernier APK : **[ar-perso.apk](../../releases/latest/download/ar-perso.apk)**, l'ouvrir et autoriser
 l'installation d'applications inconnues. Chaque push de l'appli sur `main` publie une nouvelle version.
 
+## Version iPhone
+
+Apple impose d'installer le fichier depuis un ordinateur : voir [ios/INSTALLER.md](ios/INSTALLER.md).
+Détails techniques : [ios/README.md](ios/README.md).
+
 ## Technique
 
 - Appli : Kotlin, Jetpack Compose, CameraX, [SceneView](https://github.com/SceneView/sceneview-android) 2.2.1. Sans ARCore :
