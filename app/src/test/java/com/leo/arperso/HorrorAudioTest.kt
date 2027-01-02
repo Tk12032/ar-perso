@@ -60,7 +60,7 @@ class HorrorAudioTest {
         assertTrue(Synth.growl().size > 2 * Synth.cry().size)
     }
 
-    @Test fun `hush coupe tout, puis les sons repartent`() {
+    @Test fun `hush coupe tout puis les sons repartent`() {
         val m = HorrorMixer()
         val out = ShortArray(Synth.RATE / 50)
         fun level(): Int { var max = 0; repeat(10) { max = maxOf(max, m.render(out).maxOf { abs(it.toInt()) }) }; return max }

@@ -85,6 +85,19 @@ jobs:
         run: |
           xcrun xcresulttool export attachments --path build/tests.xcresult --output-path build/images || true
           cp ~/Library/Logs/DiagnosticReports/FoundFootage* build/images/ 2>/dev/null || true
+          cat build/images/*.ips 2>/dev/null | head -c 20000 || true
+          # Images réduites dans le journal : lisibles même sans accès aux fichiers joints.
+          python3 - <<'PY'
+          import base64, json, os, subprocess
+          d = "build/images"
+          try: tests = json.load(open(f"{d}/manifest.json"))
+          except OSError: tests = []
+          for a in (a for t in tests for a in t["attachments"]):
+              src = os.path.join(d, a["exportedFileName"])
+              if not src.endswith(".png"): continue
+              subprocess.run(["sips", "-Z", "900", "-s", "format", "jpeg", "-s", "formatOptions", "55", src, "--out", "/tmp/i.jpg"], capture_output=True)
+              print("IMAGE", a["suggestedHumanReadableName"].replace(" ", "_"), base64.b64encode(open("/tmp/i.jpg", "rb").read()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: simulateur, path: ios/build/images }
