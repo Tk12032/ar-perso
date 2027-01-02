@@ -49,7 +49,7 @@ final class GameTests: XCTestCase {
     func testEnquete() {
         launch(player: true)
         allow()
-        sleep(8)
+        sleep(15)
         shot("2-carte")
         tap("TEST")
         tap("Apparition maintenant")

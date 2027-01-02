@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
@@ -339,7 +340,7 @@ private fun ZoneList(
         when {
             fix == null -> Mono("Recherche du signal GPS…", Color.Gray)
             sorted.isEmpty() -> Mono("Aucun lieu dans les 100 km. Utilise le menu TEST.", Color.Gray)
-            else -> Column(Modifier.verticalScroll(rememberScrollState()).systemBarsPadding()) {
+            else -> Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
                 sorted.take(30).forEach { z ->
                     val open = selected?.id == z.id
                     val d = distanceM(fix.lat, fix.lon, z.lat, z.lon)

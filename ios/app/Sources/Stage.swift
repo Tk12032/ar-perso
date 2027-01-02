@@ -75,9 +75,11 @@ final class Stage: NSObject, StageHost {
         scene.rootNode.addChildNode(cameraNode)
         scene.background.contents = UIColor.clear
         addLight(.ambient, 350, nil)
-        addLight(.directional, 900, SCNVector3(-0.9, 0.4, 0))
+        // Lumière principale accrochée à la caméra, un peu au-dessus : elle est éclairée pareil où qu'elle se tienne.
+        addLight(.directional, 900, SCNVector3(-0.5, 0.35, 0), to: cameraNode)
         layers.scene.scene = scene
         layers.scene.pointOfView = cameraNode
+        layers.scene.antialiasingMode = .multisampling4X // sans lui, les pupilles disparaissent de loin
         layers.scene.isPlaying = true
         layers.scene.rendersContinuously = true
         layers.preview.session = camera.session
@@ -98,13 +100,13 @@ final class Stage: NSObject, StageHost {
         self.link = link
     }
 
-    private func addLight(_ type: SCNLight.LightType, _ intensity: CGFloat, _ angles: SCNVector3?) {
+    private func addLight(_ type: SCNLight.LightType, _ intensity: CGFloat, _ angles: SCNVector3?, to parent: SCNNode? = nil) {
         let node = SCNNode()
         node.light = SCNLight()
         node.light?.type = type
         node.light?.intensity = intensity
         if let angles { node.eulerAngles = angles }
-        scene.rootNode.addChildNode(node)
+        (parent ?? scene.rootNode).addChildNode(node)
     }
 
     private func show(_ picture: CGImage) {
