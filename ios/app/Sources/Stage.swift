@@ -191,7 +191,8 @@ final class Model: NSObject, ModelHandle {
         super.init()
         node.isHidden = true
         guard let url = Bundle.main.url(forResource: path, withExtension: nil), let asset = try? GLTFAsset(url: url) else {
-            return NSLog("Modèle illisible : %@", path)
+            NSLog("Modèle illisible : %@", path)
+            return
         }
         let source = GLTFSCNSceneSource(asset: asset)
         for child in source.defaultScene?.rootNode.childNodes ?? [] { node.addChildNode(child) }

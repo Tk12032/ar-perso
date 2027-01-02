@@ -37,6 +37,7 @@ jobs:
   # Le fichier à installer. Non signé : Sideloadly le signe avec l'identifiant Apple de chaque joueur.
   ipa:
     runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -53,7 +54,7 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build/xcode \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             MARKETING_VERSION=1.${{ github.run_number }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            | tee ../build/xcodebuild.log | grep -vE '^ *(cd|export|builtin-|/Applications)' | tail -n 120
+            | grep -E "(^|[ :])error:|^e: |BUILD|signing" | tail -n 80
       - name: Faire le .ipa
         run: |
           cd build && mkdir -p ipa/Payload
@@ -65,6 +66,7 @@ jobs:
 
   simulateur:
     runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -79,7 +81,7 @@ jobs:
           set -o pipefail
           xcodebuild test -project FoundFootage.xcodeproj -scheme FoundFootage -destination "id=$id" \
             -derivedDataPath ../build/xcode -resultBundlePath ../build/tests.xcresult CODE_SIGNING_ALLOWED=NO \
-            | tee ../build/xcodebuild.log | grep -E "error:|warning: .*Sources|Test |TEST|BUILD|e: |failed|introuvable" | tail -n 120
+            | grep -E "(^|[ :])error:|^e: |Test Case|TEST|BUILD (SUCC|FAIL)|crash" | tail -n 120
       - name: Récupérer les images
         if: always()
         run: |
